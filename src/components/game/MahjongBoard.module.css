@@ -1,0 +1,12 @@
+/* ─── Mahjong Board ──────────────────────────────────────── */
+
+.board {
+  position: relative;
+  transform-origin: 0 0;
+}
+
+.tileSlot {
+  position: absolute;
+  top: 0;
+  left: 0;
+}

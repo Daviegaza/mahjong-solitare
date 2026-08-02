@@ -1,0 +1,39 @@
+/* ─── Game Page overlay styles ─────────────────────────────── */
+
+/* Full-board layer for the centered combo celebration. */
+.comboLayer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: var(--z-tile-selected);
+}
+
+.comboBanner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 14px 32px;
+  border-radius: var(--radius-2xl);
+  background: linear-gradient(135deg, rgba(232, 182, 60, 0.95), rgba(139, 94, 60, 0.95));
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: var(--shadow-gold);
+  backdrop-filter: blur(4px);
+}
+
+.comboLabel {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-extrabold);
+  color: #4a2c18;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.comboMultiplier {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+  color: rgba(74, 44, 24, 0.8);
+}

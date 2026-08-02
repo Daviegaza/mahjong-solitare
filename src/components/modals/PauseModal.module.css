@@ -1,0 +1,44 @@
+.resume {
+  margin-bottom: var(--space-6);
+}
+
+.group {
+  border: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  padding-top: var(--space-4);
+  margin-top: var(--space-6);
+}
+
+.groupTitle {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-muted);
+}
+
+.toggles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+/* High contrast: keep section dividers and legends readable. */
+:global(.high-contrast) .group {
+  border-top-color: #000000;
+}
+
+:global(.high-contrast) .groupTitle {
+  color: #000000;
+}

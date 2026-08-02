@@ -1,0 +1,211 @@
+/* ─── Tile Face ────────────────────────────────────────────
+   Face content only — sized relative to --tile-width so the
+   symbols scale with the tile at every breakpoint and zoom. */
+
+.face {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  line-height: 1;
+  color: var(--tile-text);
+  font-family: 'KaiTi', 'STKaiti', 'SimSun', 'Noto Serif SC', serif;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
+}
+
+/* ─── Characters (number + 萬) ──────────────────────────── */
+.characterNumber {
+  font-size: calc(var(--tile-width) * 0.44 * 1px);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+}
+
+.characterSuffix {
+  font-size: calc(var(--tile-width) * 0.26 * 1px);
+  font-weight: var(--font-weight-bold);
+  margin-top: calc(var(--tile-width) * 0.03 * 1px);
+  color: var(--tile-text);
+}
+
+/* First 4 copies of each character tile print red, like a classic set. */
+.characterSuffixRed {
+  color: var(--color-red);
+}
+
+/* ─── Bamboo (number + green stalk) ─────────────────────── */
+.bambooNumber {
+  font-size: calc(var(--tile-width) * 0.3 * 1px);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+}
+
+.bambooStalk {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--tile-width) * 0.03 * 1px);
+  margin-top: calc(var(--tile-width) * 0.04 * 1px);
+}
+
+.bambooSegment {
+  display: block;
+  width: calc(var(--tile-width) * 0.16 * 1px);
+  height: calc(var(--tile-width) * 0.14 * 1px);
+  border-radius: calc(var(--tile-width) * 0.03 * 1px);
+  background: linear-gradient(180deg, #4caf6f 0%, #2e8b57 60%, #236b42 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.bambooSegmentLight {
+  background: linear-gradient(180deg, #7ccb96 0%, #4caf6f 60%, #3d9c60 100%);
+}
+
+/* ─── Dots (number + ● pattern) ─────────────────────────── */
+.dotsNumber {
+  font-size: calc(var(--tile-width) * 0.26 * 1px);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  margin-bottom: calc(var(--tile-width) * 0.04 * 1px);
+}
+
+.dotsPattern {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  width: calc(var(--tile-width) * 0.36 * 1px);
+  height: calc(var(--tile-width) * 0.36 * 1px);
+}
+
+.dotCell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dot {
+  font-size: calc(var(--tile-width) * 0.11 * 1px);
+  line-height: 1;
+  color: var(--color-blue);
+}
+
+/* ─── Winds (large character + compass letter) ──────────── */
+.windChar {
+  font-size: calc(var(--tile-width) * 0.52 * 1px);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+}
+
+.windEast {
+  color: var(--color-blue);
+}
+
+.windSouth {
+  color: var(--color-red);
+}
+
+.windWest {
+  color: var(--tile-text);
+}
+
+.windNorth {
+  color: var(--tile-text);
+}
+
+.windLetter {
+  font-size: calc(var(--tile-width) * 0.16 * 1px);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.05em;
+  margin-top: calc(var(--tile-width) * 0.02 * 1px);
+  color: var(--color-text-muted);
+  font-family: var(--font-family);
+}
+
+/* ─── Dragons ───────────────────────────────────────────── */
+.dragonChar {
+  font-size: calc(var(--tile-width) * 0.5 * 1px);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+}
+
+.dragonRed {
+  color: var(--color-red);
+}
+
+.dragonGreen {
+  color: var(--color-green);
+}
+
+/* The white dragon prints in black inside a grey frame so it
+   stays visible on an ivory tile. */
+.dragonWhite {
+  color: var(--tile-text);
+  background: #ffffff;
+  border: 1px solid var(--color-text-muted);
+  border-radius: calc(var(--tile-width) * 0.08 * 1px);
+  padding: calc(var(--tile-width) * 0.03 * 1px) calc(var(--tile-width) * 0.07 * 1px);
+}
+
+/* ─── Flowers & Seasons (emoji + number) ────────────────── */
+.bonusIcon {
+  font-size: calc(var(--tile-width) * 0.42 * 1px);
+  line-height: 1;
+}
+
+.bonusNumber {
+  font-size: calc(var(--tile-width) * 0.24 * 1px);
+  font-weight: var(--font-weight-semibold);
+  margin-top: calc(var(--tile-width) * 0.03 * 1px);
+  color: var(--tile-text);
+  font-family: var(--font-family);
+}
+
+/* ─── Large print (accessibility tile set) ──────────────── */
+.largePrint .characterNumber {
+  font-size: calc(var(--tile-width) * 0.54 * 1px);
+}
+
+.largePrint .characterSuffix {
+  font-size: calc(var(--tile-width) * 0.32 * 1px);
+}
+
+.largePrint .bambooNumber {
+  font-size: calc(var(--tile-width) * 0.36 * 1px);
+}
+
+.largePrint .dotsNumber {
+  font-size: calc(var(--tile-width) * 0.32 * 1px);
+}
+
+.largePrint .windChar {
+  font-size: calc(var(--tile-width) * 0.62 * 1px);
+}
+
+.largePrint .dragonChar {
+  font-size: calc(var(--tile-width) * 0.6 * 1px);
+}
+
+.largePrint .bonusIcon {
+  font-size: calc(var(--tile-width) * 0.5 * 1px);
+}
+
+.largePrint .bonusNumber {
+  font-size: calc(var(--tile-width) * 0.28 * 1px);
+}
+
+/* ─── High contrast (accessibility tile set) ────────────── */
+.highContrast .dot {
+  color: #000000;
+}
+
+.highContrast .windLetter {
+  color: #333333;
+}
+
+.highContrast .dragonWhite {
+  border-color: #000000;
+}

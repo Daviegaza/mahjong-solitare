@@ -1,0 +1,272 @@
+/* ─── How to Play Page ────────────────────────────────────── */
+
+.page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: linear-gradient(180deg, #16352a 0%, #1a2a3e 55%, #141428 100%);
+}
+
+.content {
+  flex: 1;
+  max-width: 480px;
+  width: 100%;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4) calc(var(--bottom-nav-height) + var(--space-5) + var(--safe-area-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.section {
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 20px;
+  padding: var(--space-5) var(--space-4);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: #f5f0e8;
+}
+
+.sectionIcon {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.bodyText {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.65;
+  color: rgba(245, 240, 232, 0.8);
+}
+
+.keyTerm {
+  color: #58c98f;
+  font-weight: var(--font-weight-semibold);
+}
+
+.keyTermGold {
+  color: var(--color-gold-light);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* ─── Basics diagram ──────────────────────────────────────── */
+
+.matchDiagram {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-4) 0 var(--space-2);
+}
+
+.tile {
+  width: 46px;
+  height: 58px;
+  border-radius: 6px;
+  background: var(--tile-bg);
+  border: 1px solid var(--tile-border);
+  box-shadow: var(--tile-shadow-layer);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.matchEqual {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: rgba(245, 240, 232, 0.35);
+}
+
+.matchConnector {
+  position: absolute;
+  top: -14px;
+  left: 0;
+  right: 0;
+  border-top: 2px dashed var(--color-gold);
+}
+
+/* ─── Free tiles diagrams ─────────────────────────────────── */
+
+.diagram {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.board {
+  position: relative;
+  padding-top: 34px;
+}
+
+.boardRow {
+  display: flex;
+  gap: 6px;
+}
+
+.coverTile {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 23px);
+  z-index: 2;
+  box-shadow: var(--tile-shadow);
+}
+
+.tags {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.tagFree {
+  background: rgba(62, 155, 92, 0.16);
+  border: 1px solid rgba(62, 155, 92, 0.5);
+  color: #7ed3a0;
+}
+
+.tagBlocked {
+  background: rgba(217, 79, 79, 0.16);
+  border: 1px solid rgba(217, 79, 79, 0.5);
+  color: #f09c9c;
+}
+
+/* ─── Rules / lists ───────────────────────────────────────── */
+
+.ruleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+
+.ruleTiles {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.ruleEquals {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: rgba(245, 240, 232, 0.35);
+}
+
+.ruleText {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  color: rgba(245, 240, 232, 0.8);
+}
+
+/* ─── Controls & tips ─────────────────────────────────────── */
+
+.controlRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+
+.controlIcon {
+  font-size: 1.25rem;
+  line-height: 1.5;
+  flex-shrink: 0;
+  width: 28px;
+  text-align: center;
+}
+
+.controlText {
+  flex: 1;
+  font-size: var(--font-size-sm);
+  line-height: 1.55;
+  color: rgba(245, 240, 232, 0.8);
+}
+
+/* ─── Modes ───────────────────────────────────────────────── */
+
+.modeRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+
+.modeIcon {
+  font-size: 1.4rem;
+  line-height: 1.4;
+  flex-shrink: 0;
+  width: 32px;
+  text-align: center;
+}
+
+.modeName {
+  display: block;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: #f5f0e8;
+}
+
+.modeDescription {
+  display: block;
+  font-size: var(--font-size-xs);
+  line-height: 1.5;
+  color: rgba(245, 240, 232, 0.6);
+}
+
+/* ─── Scoring ─────────────────────────────────────────────── */
+
+.scoreRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+
+.scoreBadge {
+  flex-shrink: 0;
+  min-width: 64px;
+  text-align: center;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-gold-light);
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-full);
+  padding: 3px 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.scoreText {
+  flex: 1;
+  font-size: var(--font-size-sm);
+  line-height: 1.55;
+  color: rgba(245, 240, 232, 0.8);
+}

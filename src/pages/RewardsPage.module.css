@@ -1,0 +1,324 @@
+/* ─── Rewards Page ─────────────────────────────────────────── */
+
+.content {
+  flex: 1;
+  max-width: 720px;
+  width: 100%;
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-4) var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+/* ─── Daily login rewards ──────────────────────────────────── */
+
+.streakCard {
+  background: var(--color-surface-dark);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-xl);
+  padding: var(--space-4);
+}
+
+.streakHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.streakIcon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-lg);
+  background: rgba(201, 168, 76, 0.14);
+  border: 1px solid rgba(201, 168, 76, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.streakText {
+  margin: 2px 0 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.progressTrack {
+  height: 8px;
+  background: rgba(136, 136, 152, 0.25);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-gold), var(--color-gold-light));
+  border-radius: var(--radius-full);
+  transition: width var(--transition-slow);
+}
+
+.daysRow {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  padding-top: var(--space-3);
+  padding-bottom: var(--space-1);
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.daysRow::-webkit-scrollbar {
+  display: none;
+}
+
+.dayCard {
+  position: relative;
+  flex-shrink: 0;
+  width: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-2);
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid transparent;
+}
+
+.dayClaimed {
+  border-color: var(--color-success);
+  opacity: 0.7;
+}
+
+.dayCurrent {
+  border-color: var(--color-gold);
+  background: rgba(201, 168, 76, 0.1);
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+.dayFuture {
+  opacity: 0.45;
+}
+
+@keyframes pulseGlow {
+  0%,
+  100% {
+    box-shadow: 0 0 4px rgba(201, 168, 76, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 16px rgba(201, 168, 76, 0.55);
+  }
+}
+
+.dayCheck {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  color: var(--color-success);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-sm);
+}
+
+.dayLabel {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+}
+
+.dayReward {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 24px;
+}
+
+/* ─── Reward chests ────────────────────────────────────────── */
+
+.chestGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-3);
+}
+
+@media (min-width: 768px) {
+  .chestGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.chestCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: var(--space-4) var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-dark);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: center;
+}
+
+.chestClaimed {
+  opacity: 0.75;
+}
+
+.chest {
+  position: relative;
+  width: 72px;
+  height: 56px;
+  margin-bottom: var(--space-2);
+  animation: chestBob 2.4s ease-in-out infinite;
+}
+
+.chestOpen {
+  animation: none;
+}
+
+@keyframes chestBob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.chestLid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 16px;
+  background: linear-gradient(180deg, #e8c56a, #c9a84c);
+  border-radius: 8px 8px 0 0;
+  transform-origin: left center;
+  transition: transform 0.35s ease;
+}
+
+.chestOpen .chestLid {
+  transform: rotate(-38deg) translate(-4px, -2px);
+}
+
+.chestBody {
+  position: absolute;
+  top: 12px;
+  left: 6px;
+  right: 6px;
+  bottom: 4px;
+  background: linear-gradient(180deg, #b8963c, #8a6f2a);
+  border-radius: 4px 4px 8px 8px;
+}
+
+.chestLock {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 10px;
+  height: 12px;
+  background: #4a2c18;
+  border-radius: 3px;
+  z-index: 1;
+}
+
+.chestOpen .chestLock {
+  display: none;
+}
+
+.chestGlow {
+  position: absolute;
+  inset: -8px;
+  border-radius: 14px;
+  background: radial-gradient(circle, rgba(255, 215, 120, 0.55), transparent 70%);
+  z-index: -1;
+}
+
+.chestName {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.chestSource {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.chestRewards {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.chestCondition {
+  font-size: 10px;
+  color: var(--color-text-muted);
+  min-height: 12px;
+}
+
+/* ─── Recent rewards ───────────────────────────────────────── */
+
+.recentList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0;
+  margin: 0;
+}
+
+.recentRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-dark);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.recentIcon {
+  font-size: 1.3rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.recentInfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.recentLabel {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recentDetail {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.recentTime {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+  white-space: nowrap;
+}

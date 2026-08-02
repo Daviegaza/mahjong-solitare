@@ -1,0 +1,163 @@
+import type { TileSet } from '@/types';
+
+/**
+ * The tile set equipped by default for new players.
+ */
+export const DEFAULT_TILE_SET_ID = 'classic-ivory';
+
+/**
+ * All purchasable / unlockable tile sets in the game.
+ */
+export const TILE_SETS: TileSet[] = [
+  {
+    id: 'classic-ivory',
+    name: 'Classic Ivory',
+    description: 'Classic ivory tiles with dark markings. The timeless mahjong look.',
+    rarity: 'bronze',
+    price: { coins: 0 },
+    unlockLevel: 1,
+    purchased: true,
+    equipped: true,
+    largePrint: false,
+    highContrast: false,
+  },
+  {
+    id: 'jade',
+    name: 'Jade',
+    description: 'Green jade tiles with gold markings, fit for an emperor.',
+    rarity: 'silver',
+    price: { gems: 120 },
+    unlockLevel: 5,
+    purchased: false,
+    equipped: false,
+    largePrint: false,
+    highContrast: false,
+  },
+  {
+    id: 'bamboo',
+    name: 'Bamboo',
+    description: 'Natural bamboo texture look with carved symbols.',
+    rarity: 'silver',
+    price: { coins: 2000 },
+    unlockLevel: 4,
+    purchased: false,
+    equipped: false,
+    largePrint: false,
+    highContrast: false,
+  },
+  {
+    id: 'porcelain',
+    name: 'Porcelain',
+    description: 'Blue and white porcelain style, hand-painted like fine china.',
+    rarity: 'silver',
+    price: { coins: 2500 },
+    unlockLevel: 6,
+    purchased: false,
+    equipped: false,
+    largePrint: false,
+    highContrast: false,
+  },
+  {
+    id: 'royal-gold',
+    name: 'Royal Gold',
+    description: 'Gold tiles with red accents. For players who demand luxury.',
+    rarity: 'gold',
+    price: { gems: 250 },
+    unlockLevel: 8,
+    purchased: false,
+    equipped: false,
+    largePrint: false,
+    highContrast: false,
+  },
+  {
+    id: 'obsidian',
+    name: 'Obsidian',
+    description: 'Black tiles with silver markings, carved from volcanic glass.',
+    rarity: 'gold',
+    price: { gems: 300 },
+    unlockLevel: 10,
+    purchased: false,
+    equipped: false,
+    largePrint: false,
+    highContrast: false,
+  },
+  {
+    id: 'neon',
+    name: 'Neon',
+    description: 'Bright neon colors on dark tiles for a night-city glow.',
+    rarity: 'gold',
+    price: { gems: 200 },
+    unlockLevel: 7,
+    purchased: false,
+    equipped: false,
+    largePrint: false,
+    highContrast: false,
+  },
+  {
+    id: 'crystal',
+    name: 'Crystal',
+    description: 'Translucent crystal appearance that shimmers as tiles move.',
+    rarity: 'diamond',
+    price: { gems: 400 },
+    unlockLevel: 12,
+    purchased: false,
+    equipped: false,
+    largePrint: false,
+    highContrast: false,
+  },
+  {
+    id: 'minimal',
+    name: 'Minimal',
+    description: 'Clean white with minimal markings for a calm, modern look.',
+    rarity: 'silver',
+    price: { coins: 1500 },
+    unlockLevel: 3,
+    purchased: false,
+    equipped: false,
+    largePrint: false,
+    highContrast: false,
+  },
+  {
+    id: 'large-print',
+    name: 'Large Print',
+    description: 'Large symbols for accessibility, so every tile is easy to read.',
+    rarity: 'bronze',
+    price: { coins: 500 },
+    unlockLevel: 1,
+    purchased: false,
+    equipped: false,
+    largePrint: true,
+    highContrast: false,
+  },
+  {
+    id: 'high-contrast',
+    name: 'High Contrast',
+    description: 'High contrast black and white tiles for accessibility.',
+    rarity: 'bronze',
+    price: { coins: 500 },
+    unlockLevel: 1,
+    purchased: false,
+    equipped: false,
+    largePrint: false,
+    highContrast: true,
+  },
+  {
+    id: 'kenyan-pattern',
+    name: 'Kenyan Pattern',
+    description: 'Inspired by Kenyan patterns with warm earth tones and bold geometry.',
+    rarity: 'diamond',
+    price: { gems: 350 },
+    unlockLevel: 11,
+    purchased: false,
+    equipped: false,
+    largePrint: false,
+    highContrast: false,
+  },
+];
+
+/**
+ * Look up a tile set by its id.
+ */
+export function getTileSetById(id: string): TileSet | undefined {
+  return TILE_SETS.find((tileSet) => tileSet.id === id);
+}

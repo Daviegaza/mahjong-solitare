@@ -1,0 +1,99 @@
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast),
+    background var(--transition-fast);
+  flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* All sizes keep the 44px minimum touch target */
+.sizeSm {
+  width: 44px;
+  height: 44px;
+}
+
+.sizeMd {
+  width: 48px;
+  height: 48px;
+}
+
+.sizeLg {
+  width: 56px;
+  height: 56px;
+}
+
+.variantDefault {
+  background: var(--color-ivory);
+  color: var(--color-text-primary);
+}
+
+.variantDefault:hover:not(:disabled) {
+  background: var(--color-ivory-dark);
+}
+
+.variantPrimary {
+  background: linear-gradient(135deg, var(--color-jade), var(--color-jade-dark));
+  color: white;
+}
+
+.variantGold {
+  background: linear-gradient(135deg, var(--color-gold), #b8963c);
+  color: var(--color-wood-dark);
+}
+
+.variantDanger {
+  background: var(--color-red);
+  color: white;
+}
+
+.variantGhost {
+  background: transparent;
+  color: var(--color-text-secondary);
+  box-shadow: none;
+}
+
+.variantGhost:hover:not(:disabled) {
+  background: var(--color-ivory);
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-red);
+  color: white;
+  font-size: 10px;
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--color-surface);
+  box-sizing: border-box;
+}

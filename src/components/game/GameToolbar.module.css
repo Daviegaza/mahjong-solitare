@@ -1,0 +1,127 @@
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-3);
+  background: rgba(22, 33, 62, 0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  min-height: 52px;
+  z-index: 50;
+}
+
+.left, .right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.iconBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  color: rgba(255, 255, 255, 0.85);
+  transition: all var(--transition-fast);
+  position: relative;
+}
+
+.iconBtn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.iconBtn:active:not(:disabled) {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.iconBtn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-full);
+  background: var(--color-gold);
+  color: #4a2c18;
+  font-size: 10px;
+  font-weight: var(--font-weight-bold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.stat, .timer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.statValue {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-gold);
+  line-height: 1.2;
+}
+
+.statLabel {
+  font-size: 9px;
+  color: rgba(255, 255, 255, 0.5);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.timerValue {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: rgba(255, 255, 255, 0.9);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.pairCount {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.pairValue {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.pairLabel {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.comboMini {
+  font-size: 10px;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-gold);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  animation: comboFlash 1s ease-in-out infinite;
+}
+
+@keyframes comboFlash {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}

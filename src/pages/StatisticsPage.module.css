@@ -1,0 +1,397 @@
+/* ─── Statistics Page ─────────────────────────────────────── */
+
+.page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: linear-gradient(180deg, #16352a 0%, #1a2a3e 55%, #141428 100%);
+}
+
+.content {
+  flex: 1;
+  max-width: 480px;
+  width: 100%;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4) calc(var(--bottom-nav-height) + var(--space-5) + var(--safe-area-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.sectionTitle {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--color-gold-light);
+  margin: 0 0 var(--space-2);
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 20px;
+  padding: var(--space-5) var(--space-4);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+}
+
+/* ─── Completion-rate ring (hero) ─────────────────────────── */
+
+.rateCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.rateRing {
+  position: relative;
+  width: 148px;
+  height: 148px;
+}
+
+.rateRingSvg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.rateRingCenter {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+}
+
+.rateRingValue {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-extrabold);
+  color: #f5f0e8;
+  font-variant-numeric: tabular-nums;
+}
+
+.rateRingLabel {
+  font-size: var(--font-size-xs);
+  color: rgba(245, 240, 232, 0.55);
+}
+
+/* ─── Stat tiles ──────────────────────────────────────────── */
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-2);
+}
+
+.statCell {
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 16px;
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  min-width: 0;
+}
+
+.statValue {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: #f5f0e8;
+  font-variant-numeric: tabular-nums;
+}
+
+.statLabel {
+  font-size: var(--font-size-xs);
+  color: rgba(245, 240, 232, 0.55);
+}
+
+/* ─── Score history bars ──────────────────────────────────── */
+
+.chartTitle {
+  margin: 0 0 var(--space-1);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: #f5f0e8;
+}
+
+.chartSubtitle {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-size-xs);
+  color: rgba(245, 240, 232, 0.5);
+}
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  height: 170px;
+  padding-top: var(--space-5);
+}
+
+.barSlot {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  height: 100%;
+}
+
+.barTrack {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  position: relative;
+}
+
+.bar {
+  width: 22px;
+  max-width: 22px;
+  border-radius: 4px 4px 0 0;
+  background: #3ca88a;
+  transition: background var(--transition-fast);
+}
+
+.barSlot:hover .bar {
+  background: #58c98f;
+}
+
+.barValue {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  font-weight: var(--font-weight-semibold);
+  color: rgba(245, 240, 232, 0.85);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.barTooltip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%) scale(0.92);
+  transform-origin: bottom center;
+  background: #1d3027;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #f5f0e8;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+  z-index: 10;
+  box-shadow: var(--shadow-lg);
+}
+
+.barSlot:hover .barTooltip,
+.barSlot:focus-within .barTooltip {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+.barDate {
+  font-size: 10px;
+  color: rgba(245, 240, 232, 0.45);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── Completion dots ─────────────────────────────────────── */
+
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-4) 0 var(--space-2);
+  flex-wrap: wrap;
+}
+
+.dot {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: var(--font-weight-bold);
+  color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(20, 37, 28, 0.9);
+}
+
+.dotWin {
+  background: #0ca30c;
+}
+
+.dotLoss {
+  background: #d03b3b;
+}
+
+.dotLegend {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-5);
+  margin-top: var(--space-2);
+}
+
+.dotLegendItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-xs);
+  color: rgba(245, 240, 232, 0.6);
+}
+
+.dotLegendSwatch {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-full);
+}
+
+/* ─── Mode distribution donut ─────────────────────────────── */
+
+.pieWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.pie {
+  position: relative;
+  width: 160px;
+  height: 160px;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+.pieCenter {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-full);
+  background: #1d3027;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.pieCenterValue {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: #f5f0e8;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.pieCenterLabel {
+  font-size: 10px;
+  color: rgba(245, 240, 232, 0.55);
+}
+
+.pieLegend {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.pieLegendRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.pieLegendRow:last-child {
+  border-bottom: none;
+}
+
+.pieSwatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.pieModeName {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: #f5f0e8;
+}
+
+.pieModeCount {
+  font-size: var(--font-size-sm);
+  color: rgba(245, 240, 232, 0.7);
+  font-variant-numeric: tabular-nums;
+}
+
+.pieModePercent {
+  width: 52px;
+  text-align: right;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: rgba(245, 240, 232, 0.85);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── Performance table ───────────────────────────────────── */
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: var(--space-2);
+}
+
+.table th {
+  padding: var(--space-2) var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(245, 240, 232, 0.45);
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.table td {
+  padding: var(--space-2);
+  font-size: var(--font-size-sm);
+  color: rgba(245, 240, 232, 0.85);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.table th:not(:first-child),
+.table td:not(:first-child) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.layoutName {
+  font-weight: var(--font-weight-semibold);
+  color: #f5f0e8;
+}

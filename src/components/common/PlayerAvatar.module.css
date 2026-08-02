@@ -1,0 +1,73 @@
+.avatar {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* Circular frame with gold ring */
+.frame {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, var(--color-jade), var(--color-jade-dark));
+  box-shadow:
+    0 0 0 2px var(--color-gold),
+    var(--shadow-gold);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.frameSm {
+  width: 32px;
+  height: 32px;
+}
+
+.frameMd {
+  width: 44px;
+  height: 44px;
+}
+
+.frameLg {
+  width: 56px;
+  height: 56px;
+}
+
+.emoji {
+  line-height: 1;
+  user-select: none;
+}
+
+.emojiSm {
+  font-size: 1rem;
+}
+
+.emojiMd {
+  font-size: 1.375rem;
+}
+
+.emojiLg {
+  font-size: 1.75rem;
+}
+
+.levelBadge {
+  background: linear-gradient(135deg, var(--color-gold), var(--color-gold-light));
+  color: var(--color-wood-dark);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.5;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+
+.name {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

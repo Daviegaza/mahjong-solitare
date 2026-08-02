@@ -1,0 +1,167 @@
+.card {
+  position: relative;
+  display: flex;
+  gap: var(--space-4);
+  width: 100%;
+  padding: var(--space-4);
+  text-align: left;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.card:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.card:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Mini preview representation */
+.preview {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg-light);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3);
+  align-self: flex-start;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-1);
+  width: 72px;
+}
+
+.tile {
+  aspect-ratio: 5 / 6;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+/* Middle row floats up to hint at stacked layers */
+.tileRaised {
+  transform: translateY(-3px);
+}
+
+.info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.nameRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.name {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+}
+
+.difficulty {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: white;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  line-height: 1.4;
+}
+
+.difficultyBeginner {
+  background: var(--color-jade);
+}
+
+.difficultyEasy {
+  background: var(--color-green);
+}
+
+.difficultyMedium {
+  background: var(--color-gold);
+}
+
+.difficultyHard {
+  background: var(--color-warning);
+}
+
+.difficultyExpert {
+  background: var(--color-red);
+}
+
+.difficultyMaster {
+  background: linear-gradient(135deg, #8e44ad, #6c3483);
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.multiplier {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-gold);
+}
+
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: var(--font-size-sm);
+  letter-spacing: 1px;
+  color: var(--color-gold);
+}
+
+.starEmpty {
+  color: rgba(0, 0, 0, 0.15);
+}
+
+.completed {
+  margin-left: var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-success);
+  letter-spacing: 0;
+}
+
+.lockOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(26, 26, 46, 0.4);
+  border-radius: inherit;
+}
+
+.lockBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  font-size: var(--font-size-xl);
+  background: var(--color-surface-dark);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-md);
+}
