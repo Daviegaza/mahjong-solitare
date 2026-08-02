@@ -282,11 +282,15 @@ function buildDealtTile(template: MahjongTile, copyIndex: number): MahjongTile {
  * is a legal forward play sequence, so the finished board is solvable by
  * construction. Returns null when the deal gets stuck (fewer than two free
  * positions while tiles remain).
+ *
+ * `order` (when requested) receives the tile ids of every dealt pair in
+ * dealing order — the same order is a valid forward clearing sequence.
  */
 function dealOnce(
   positions: TilePosition[],
   slots: MahjongTile[],
   seed: number,
+  order?: string[][],
 ): PlacedTile[] | null {
   const rng = mulberry32(seed >>> 0);
   const ordered = seededShuffle(slots, seed);
@@ -318,6 +322,7 @@ function dealOnce(
     b.tile = buildDealtTile(template, copyIndex * 2 + 1);
     a.removed = true;
     b.removed = true;
+    order?.push([a.tile.id, b.tile.id]);
   }
 
   return working;
@@ -383,6 +388,68 @@ export function assignSolvableTilesToLayout(
       // removal order is the play sequence); the starting board must have
       // every tile present.
       return dealt.map((placed) => ({ ...placed, removed: false }));
+    }
+  }
+  return null;
+}
+
+/** Result of a successful deal: the placed tiles plus the clearing order. */
+export interface DealtBoard {
+  placed: PlacedTile[];
+  /** Forward clearing sequence: tile id pairs in dealing order. */
+  order: [string, string][];
+}
+
+/**
+ * Like `assignSolvableTilesToLayout`, but also returns the dealing order —
+ * the tile id pairs in the exact order they were removed during dealing.
+ * Replaying that order forward clears the board, which makes it possible to
+ * verify solvability without an expensive search.
+ */
+export function dealBoard(positions: TilePosition[], seed = 1): DealtBoard | null {
+  const layout = positions.length % 2 === 0 ? positions : positions.slice(0, -1);
+  if (layout.length === 0) return null;
+
+  const base = buildBaseSet();
+
+  // Pair slots: each match group contributes floor(size / 2) pair templates.
+  const groups = new Map<string, MahjongTile[]>();
+  for (const tile of base) {
+    const key = getMatchGroupKey(tile);
+    const group = groups.get(key) ?? [];
+    group.push(tile);
+    groups.set(key, group);
+  }
+  const slots: MahjongTile[] = [];
+  for (const group of groups.values()) {
+    for (let p = 0; p < Math.floor(group.length / 2); p++) {
+      slots.push(group[p]);
+    }
+  }
+
+  // Extra pairs for layouts with more positions than the standard deck.
+  if (layout.length > base.length) {
+    const extraPairs = (layout.length - base.length) / 2;
+    const rng = mulberry32(seed >>> 0);
+    const keys = [...groups.keys()];
+    for (let i = 0; i < extraPairs; i++) {
+      const template = groups.get(keys[Math.floor(rng() * keys.length)])?.[0];
+      if (template) slots.push(template, template);
+    }
+  }
+
+  const needed = layout.length / 2;
+  if (slots.length < needed) return null;
+
+  // Retry with derived seeds when a deal gets stuck mid-way.
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const order: string[][] = [];
+    const dealt = dealOnce(layout, slots.slice(0, needed), seed + attempt * 7919, order);
+    if (dealt) {
+      return {
+        placed: dealt.map((placed) => ({ ...placed, removed: false })),
+        order: order as [string, string][],
+      };
     }
   }
   return null;

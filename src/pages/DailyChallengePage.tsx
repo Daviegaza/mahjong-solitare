@@ -1,13 +1,24 @@
 import React, { useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, CalendarDays, Clock, Flame, Play, Trophy } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Clock, Flame, Medal, Play, Trophy } from 'lucide-react';
 import { CurrencyBadge, IconButton, PrimaryButton, useToast } from '@/components/common';
 import { usePlayerStore } from '@/stores/playerStore';
 import { useDailyChallenge } from '@/hooks/useDailyChallenge';
 import { getLayoutMeta } from '@/data/layouts';
+import { getDailyChallengeLeaderboard } from '@/data/mock/leaderboards';
+import { defaultAvatars } from '@/data/mock/player';
 import { formatTime } from '@/utils';
-import type { ChallengeObjective } from '@/types';
+import type { ChallengeObjective, LeaderboardEntry } from '@/types';
+
+/** Emoji lookup for the mock leaderboard avatar ids. */
+const AVATAR_EMOJI: Record<string, string> = Object.fromEntries(
+  defaultAvatars.map((avatar) => [avatar.id, avatar.emoji]),
+);
+
+function avatarEmoji(avatarId: string): string {
+  return AVATAR_EMOJI[avatarId] ?? '🐼';
+}
 
 const listVariants = {
   hidden: {},
@@ -26,6 +37,210 @@ function shortDateKey(key: string): string {
     month: 'short',
     day: 'numeric',
   });
+}
+
+const WEEKDAY_LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+
+/** Full-month completion grid (uses the hook's `calendarMonth`). */
+function MonthlyCalendarSection({
+  calendarMonth,
+}: {
+  calendarMonth: (year: number, month: number) => {
+    date: string;
+    day: number;
+    completed: boolean;
+    bestScore: number;
+    isToday: boolean;
+  }[];
+}) {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const days = calendarMonth(year, month);
+  const monthLabel = now.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  const completedCount = days.filter((day) => day.completed).length;
+
+  // Leading blanks so day 1 lands on the correct weekday column.
+  const firstWeekday = new Date(year, month, 1).getDay();
+  const blanks = Array.from({ length: firstWeekday }, (_, i) => i);
+
+  return (
+    <motion.section variants={itemVariants} aria-label="Monthly calendar">
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10 }}>
+        <CalendarDays size={15} color="var(--color-gold-light)" aria-hidden="true" />
+        <p
+          style={{
+            margin: 0,
+            flex: 1,
+            fontSize: 'var(--font-size-xs)',
+            fontWeight: 700,
+            letterSpacing: 2,
+            textTransform: 'uppercase',
+            color: 'var(--color-gold-light)',
+          }}
+        >
+          {monthLabel}
+        </p>
+        <span style={{ fontSize: 'var(--font-size-xs)', color: 'rgba(245, 240, 232, 0.5)' }}>
+          {completedCount}/{days.length} completed
+        </span>
+      </div>
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(7, 1fr)',
+          gap: 4,
+          background: 'rgba(255, 255, 255, 0.04)',
+          border: '1px solid rgba(255, 255, 255, 0.08)',
+          borderRadius: 14,
+          padding: 8,
+        }}
+      >
+        {WEEKDAY_LABELS.map((label, index) => (
+          <span
+            key={`${label}-${index}`}
+            style={{
+              textAlign: 'center',
+              fontSize: 10,
+              fontWeight: 700,
+              color: 'rgba(245, 240, 232, 0.4)',
+              paddingBottom: 4,
+            }}
+          >
+            {label}
+          </span>
+        ))}
+        {blanks.map((blank) => (
+          <span key={`blank-${blank}`} aria-hidden="true" />
+        ))}
+        {days.map((day) => (
+          <div
+            key={day.date}
+            title={day.completed ? `Completed — best ${day.bestScore.toLocaleString()}` : day.date}
+            style={{
+              aspectRatio: '1',
+              borderRadius: 10,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: 'var(--font-size-xs)',
+              fontWeight: day.isToday ? 800 : 600,
+              color: day.isToday
+                ? '#4a2c18'
+                : day.completed
+                  ? 'var(--color-green)'
+                  : 'rgba(245, 240, 232, 0.55)',
+              background: day.isToday
+                ? 'linear-gradient(135deg, var(--color-gold), var(--color-gold-light))'
+                : day.completed
+                  ? 'rgba(39, 174, 96, 0.14)'
+                  : 'rgba(255, 255, 255, 0.05)',
+              border: `1px solid ${
+                day.isToday
+                  ? 'rgba(201, 168, 76, 0.7)'
+                  : day.completed
+                    ? 'rgba(39, 174, 96, 0.3)'
+                    : 'rgba(255, 255, 255, 0.06)'
+              }`,
+            }}
+            role="img"
+            aria-label={`${day.date}${day.completed ? ', completed' : ''}${day.isToday ? ', today' : ''}`}
+          >
+            {day.day}
+          </div>
+        ))}
+      </div>
+    </motion.section>
+  );
+}
+
+/** One ranked row of the mock daily leaderboard. */
+function DailyLeaderboardRow({ entry, index }: { entry: LeaderboardEntry; index: number }) {
+  const topThree = index < 3;
+  const medalColors = ['#FFD700', '#C0C0C0', '#CD7F32'];
+  return (
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 10,
+        padding: '9px 12px',
+        background: entry.isCurrentPlayer
+          ? 'rgba(201, 168, 76, 0.14)'
+          : index % 2 === 0
+            ? 'rgba(255, 255, 255, 0.03)'
+            : 'transparent',
+        borderLeft: entry.isCurrentPlayer ? '3px solid var(--color-gold)' : '3px solid transparent',
+      }}
+    >
+      <span
+        style={{
+          width: 22,
+          textAlign: 'center',
+          fontWeight: 800,
+          fontSize: 'var(--font-size-sm)',
+          color: topThree ? medalColors[index] : 'rgba(245, 240, 232, 0.4)',
+        }}
+        aria-hidden="true"
+      >
+        {topThree ? ['🥇', '🥈', '🥉'][index] : entry.rank}
+      </span>
+      <span
+        style={{
+          width: 30,
+          height: 30,
+          borderRadius: '50%',
+          background: 'rgba(255, 255, 255, 0.1)',
+          border: '1px solid rgba(255, 255, 255, 0.12)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontSize: 15,
+          flexShrink: 0,
+        }}
+        role="img"
+        aria-label={`${entry.playerName}'s avatar`}
+      >
+        {avatarEmoji(entry.avatarId)}
+      </span>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span
+          style={{
+            display: 'block',
+            fontSize: 'var(--font-size-sm)',
+            fontWeight: 600,
+            color: '#f5f0e8',
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+          }}
+        >
+          {entry.playerName}
+          {entry.isCurrentPlayer && (
+            <span
+              style={{
+                marginLeft: 6,
+                fontSize: 9,
+                fontWeight: 700,
+                padding: '1px 6px',
+                borderRadius: 'var(--radius-full)',
+                background: 'var(--color-gold)',
+                color: '#4a2c18',
+              }}
+            >
+              YOU
+            </span>
+          )}
+        </span>
+        <span style={{ display: 'block', fontSize: 10, color: 'rgba(245, 240, 232, 0.4)' }}>
+          Lv {entry.level} · {entry.country}
+        </span>
+      </span>
+      <span style={{ fontSize: 'var(--font-size-sm)', fontWeight: 800, color: 'var(--color-gold-light)' }}>
+        {entry.score.toLocaleString()}
+      </span>
+    </div>
+  );
 }
 
 function ObjectiveRow({ objective }: { objective: ChallengeObjective }) {
@@ -81,7 +296,7 @@ export const DailyChallengePage: React.FC = () => {
   const navigate = useNavigate();
   const toast = useToast();
   const player = usePlayerStore((state) => state.player);
-  const { todayChallenge, isCompleted, calendarDays, streak, timeUntilNext } =
+  const { todayChallenge, isCompleted, calendarDays, calendarMonth, streak, timeUntilNext } =
     useDailyChallenge();
 
   useEffect(() => {
@@ -355,6 +570,40 @@ export const DailyChallengePage: React.FC = () => {
                     {shortDateKey(day.date)}
                   </span>
                 </div>
+              ))}
+            </div>
+          </motion.section>
+
+          {/* ── Monthly calendar ───────────────────────────── */}
+          <MonthlyCalendarSection calendarMonth={calendarMonth} />
+
+          {/* ── Daily leaderboard ──────────────────────────── */}
+          <motion.section variants={itemVariants} aria-label="Daily challenge leaderboard">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10 }}>
+              <Medal size={15} color="var(--color-gold-light)" aria-hidden="true" />
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: 'var(--font-size-xs)',
+                  fontWeight: 700,
+                  letterSpacing: 2,
+                  textTransform: 'uppercase',
+                  color: 'var(--color-gold-light)',
+                }}
+              >
+                Today's Best
+              </p>
+            </div>
+            <div
+              style={{
+                borderRadius: 16,
+                overflow: 'hidden',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
+                background: 'rgba(255, 255, 255, 0.04)',
+              }}
+            >
+              {getDailyChallengeLeaderboard().slice(0, 10).map((entry, index) => (
+                <DailyLeaderboardRow key={`${entry.playerName}-${entry.rank}`} entry={entry} index={index} />
               ))}
             </div>
           </motion.section>
