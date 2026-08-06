@@ -4,8 +4,14 @@
    shadow and the 3D layer lift come from `--tile-layer`. */
 
 .tile {
-  --tile-edge: #d4c49d;
-  --tile-edge-dark: #b3a276;
+  /* Tile-set-driven look. Every var is written to the document root by
+     applyTileSetCss (data/tiles); fallbacks reproduce Classic Ivory. */
+  --edge: var(--tile-edge, #d4c49d);
+  --edge-dark: var(--tile-edge-dark, #b3a276);
+  --glow: var(--tile-glow, #c9a84c);
+  --face-top: var(--tile-face-top, #fdfaf3);
+  --face-mid: var(--tile-face-mid, var(--tile-bg-free, #faf7f0));
+  --face-bottom: var(--tile-face-bottom, #ece0c7);
   position: relative;
   display: flex;
   align-items: center;
@@ -15,7 +21,7 @@
   padding: 0;
   border: 1px solid var(--tile-border);
   border-radius: calc(var(--tile-width) * 0.13 * var(--tile-scale, 1) * 1px);
-  background: linear-gradient(155deg, #fdfaf3 0%, var(--tile-bg-free) 55%, #ece0c7 100%);
+  background: linear-gradient(155deg, var(--face-top) 0%, var(--face-mid) 55%, var(--face-bottom) 100%);
   color: var(--tile-text);
   cursor: pointer;
   touch-action: manipulation;
@@ -27,7 +33,7 @@
       rgba(0, 0, 0, calc(0.1 + var(--tile-layer, 0) * 0.02)),
     0 calc(1px * var(--tile-layer, 0)) calc(3px + 2px * var(--tile-layer, 0))
       rgba(0, 0, 0, calc(0.08 + var(--tile-layer, 0) * 0.02)),
-    calc(1.5px * var(--tile-scale, 1)) calc(3px * var(--tile-scale, 1)) 0 var(--tile-edge);
+    calc(1.5px * var(--tile-scale, 1)) calc(3px * var(--tile-scale, 1)) 0 var(--edge);
   transform: translateY(calc(var(--tile-layer, 0) * -3px));
   transition:
     transform var(--transition-spring),
@@ -56,7 +62,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 38%, rgba(0, 0, 0, 0.05) 100%);
+  background: linear-gradient(180deg, var(--tile-sheen, rgba(255, 255, 255, 0.4)) 0%, rgba(255, 255, 255, 0) 38%, rgba(0, 0, 0, 0.05) 100%);
   pointer-events: none;
 }
 
@@ -77,7 +83,7 @@
       rgba(0, 0, 0, calc(0.16 + var(--tile-layer, 0) * 0.02)),
     0 calc(1px * var(--tile-layer, 0)) calc(3px + 2px * var(--tile-layer, 0))
       rgba(0, 0, 0, calc(0.08 + var(--tile-layer, 0) * 0.02)),
-    calc(1.5px * var(--tile-scale, 1)) calc(3px * var(--tile-scale, 1)) 0 var(--tile-edge);
+    calc(1.5px * var(--tile-scale, 1)) calc(3px * var(--tile-scale, 1)) 0 var(--edge);
 }
 
 .free:active {
@@ -86,32 +92,42 @@
 
 /* ─── Blocked: dimmed, desaturated ──────────────────────── */
 .blocked {
-  background: linear-gradient(155deg, #ddd5c2 0%, var(--tile-bg-blocked) 60%, #c8bfa8 100%);
-  border-color: #b7aa8d;
-  filter: saturate(0.72) brightness(0.93);
+  background: linear-gradient(155deg, var(--face-top) 0%, var(--face-mid) 60%, var(--face-bottom) 100%);
+  border-color: color-mix(in srgb, var(--tile-border, #c9b896) 82%, #000000);
+  filter: saturate(0.62) brightness(0.84);
   box-shadow:
     0 calc(1px * var(--tile-scale, 1)) calc(2px * var(--tile-scale, 1)) rgba(0, 0, 0, 0.1),
     0 calc(1px * var(--tile-layer, 0)) calc(2px + 1px * var(--tile-layer, 0))
       rgba(0, 0, 0, calc(0.06 + var(--tile-layer, 0) * 0.015)),
-    calc(1px * var(--tile-scale, 1)) calc(2px * var(--tile-scale, 1)) 0 var(--tile-edge-dark);
+    calc(1px * var(--tile-scale, 1)) calc(2px * var(--tile-scale, 1)) 0 var(--edge-dark);
 }
 
 /* ─── Selected: gold border, lift, glow ─────────────────── */
 .selected {
   border-color: var(--tile-border-selected);
-  background: linear-gradient(155deg, #fffdf5 0%, var(--tile-bg-selected) 60%, #f7e9c6 100%);
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--face-top) 84%, var(--glow)) 0%,
+    color-mix(in srgb, var(--face-mid) 80%, var(--glow)) 60%,
+    color-mix(in srgb, var(--face-bottom) 78%, var(--glow)) 100%
+  );
   transform: translateY(calc(var(--tile-layer, 0) * -3px)) scale(1.08);
   box-shadow:
-    0 0 0 2px rgba(201, 168, 76, 0.45),
-    0 0 18px rgba(201, 168, 76, 0.55),
+    0 0 0 2px color-mix(in srgb, var(--glow) 45%, transparent),
+    0 0 18px color-mix(in srgb, var(--glow) 55%, transparent),
     0 calc(6px * var(--tile-scale, 1)) calc(14px * var(--tile-scale, 1)) rgba(0, 0, 0, 0.28),
-    calc(1.5px * var(--tile-scale, 1)) calc(3px * var(--tile-scale, 1)) 0 var(--tile-edge);
+    calc(1.5px * var(--tile-scale, 1)) calc(3px * var(--tile-scale, 1)) 0 var(--edge);
 }
 
 /* ─── Hint highlight: pulsing gold glow ─────────────────── */
 .hintHighlight {
-  border-color: var(--color-gold);
-  background: linear-gradient(155deg, #fffdf5 0%, var(--tile-bg-selected) 60%, #f7e9c6 100%);
+  border-color: var(--tile-accent, var(--color-gold));
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--face-top) 86%, var(--glow)) 0%,
+    color-mix(in srgb, var(--face-mid) 84%, var(--glow)) 60%,
+    color-mix(in srgb, var(--face-bottom) 82%, var(--glow)) 100%
+  );
   transform: translateY(calc(var(--tile-layer, 0) * -3px)) scale(1.05);
   animation: hintPulse 1.15s ease-in-out infinite;
 }
@@ -120,15 +136,15 @@
   0%,
   100% {
     box-shadow:
-      0 0 4px rgba(201, 168, 76, 0.35),
+      0 0 4px color-mix(in srgb, var(--glow) 35%, transparent),
       0 calc(2px * var(--tile-scale, 1)) calc(5px * var(--tile-scale, 1)) rgba(0, 0, 0, 0.18),
-      calc(1.5px * var(--tile-scale, 1)) calc(3px * var(--tile-scale, 1)) 0 var(--tile-edge);
+      calc(1.5px * var(--tile-scale, 1)) calc(3px * var(--tile-scale, 1)) 0 var(--edge);
   }
   50% {
     box-shadow:
-      0 0 24px rgba(201, 168, 76, 0.9),
+      0 0 24px color-mix(in srgb, var(--glow) 90%, transparent),
       0 calc(2px * var(--tile-scale, 1)) calc(5px * var(--tile-scale, 1)) rgba(0, 0, 0, 0.18),
-      calc(1.5px * var(--tile-scale, 1)) calc(3px * var(--tile-scale, 1)) 0 var(--tile-edge);
+      calc(1.5px * var(--tile-scale, 1)) calc(3px * var(--tile-scale, 1)) 0 var(--edge);
   }
 }
 
@@ -160,18 +176,18 @@
 /* ─── Available glow (subtle, for the "show available" setting) */
 .glow {
   box-shadow:
-    0 0 10px rgba(201, 168, 76, 0.4),
+    0 0 10px color-mix(in srgb, var(--glow) 40%, transparent),
     0 calc(2px * var(--tile-scale, 1)) calc(4px * var(--tile-scale, 1)) rgba(0, 0, 0, 0.1),
-    calc(1.5px * var(--tile-scale, 1)) calc(3px * var(--tile-scale, 1)) 0 var(--tile-edge);
+    calc(1.5px * var(--tile-scale, 1)) calc(3px * var(--tile-scale, 1)) 0 var(--edge);
 }
 
 /* ─── Reduced motion: static glow instead of the pulse ──── */
 .noPulse.hintHighlight {
   animation: none;
   box-shadow:
-    0 0 18px rgba(201, 168, 76, 0.6),
+    0 0 18px color-mix(in srgb, var(--glow) 60%, transparent),
     0 calc(2px * var(--tile-scale, 1)) calc(5px * var(--tile-scale, 1)) rgba(0, 0, 0, 0.18),
-    calc(1.5px * var(--tile-scale, 1)) calc(3px * var(--tile-scale, 1)) 0 var(--tile-edge);
+    calc(1.5px * var(--tile-scale, 1)) calc(3px * var(--tile-scale, 1)) 0 var(--edge);
 }
 
 /* ─── Copy index (subtle corner marker) ─────────────────── */
@@ -183,29 +199,44 @@
   font-family: var(--font-family);
   font-weight: var(--font-weight-semibold);
   line-height: 1;
-  color: var(--color-text-muted);
+  color: var(--tile-symbol-muted, var(--color-text-muted));
   opacity: 0.55;
   pointer-events: none;
 }
 
-/* ─── High contrast (accessibility tile set) ────────────── */
+/* ─── High contrast (accessibility setting / tile set) ────
+   Redefines the tile-set variables locally so maximum contrast
+   wins no matter which cosmetic set is equipped. */
 .highContrast {
+  --face-top: #ffffff;
+  --face-mid: #ffffff;
+  --face-bottom: #f2f2f2;
+  --glow: #ff0000;
+  --tile-text: #000000;
+  --tile-symbol-primary: #000000;
+  --tile-symbol-red: #b00000;
+  --tile-symbol-green: #005c00;
+  --tile-symbol-blue: #0000b0;
+  --tile-symbol-muted: #333333;
+  --tile-symbol-glow: transparent;
+  --tile-sheen: transparent;
   border-width: 2px;
   border-color: #000000;
 }
 
 .highContrast.free {
-  background: var(--tile-bg-free);
+  background: #ffffff;
   border-color: #000000;
 }
 
 .highContrast.blocked {
-  background: var(--tile-bg-blocked);
+  background: #999999;
   border-color: #666666;
+  filter: none;
 }
 
 .highContrast.selected {
-  background: var(--tile-bg-selected);
+  background: #ffff00;
   border-color: #ff0000;
   box-shadow:
     0 0 0 2px #ff0000,

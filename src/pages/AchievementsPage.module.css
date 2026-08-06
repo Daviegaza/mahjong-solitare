@@ -1,0 +1,215 @@
+.page {
+  background: var(--gradient-page-dark);
+  color: var(--color-text-inverse);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.backButton {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--color-ivory);
+}
+
+.backButton:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.counter {
+  margin-left: auto;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  background: rgba(201, 168, 76, 0.14);
+  border: 1px solid rgba(201, 168, 76, 0.35);
+  color: var(--color-gold-light);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+
+.tabs {
+  margin-bottom: var(--space-4);
+}
+
+.tab {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+  color: rgba(245, 240, 232, 0.6);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.tab:hover {
+  color: var(--color-ivory);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.tabActive,
+.tabActive:hover {
+  background: var(--color-jade);
+  border-color: var(--color-jade-light);
+  color: #ffffff;
+}
+
+/* ─── Rarity palettes ───────────────────────────────────── */
+.bronze {
+  --rarity: #cd7f32;
+  --rarity-glow: rgba(205, 127, 50, 0.28);
+  --rarity-ink: #2a1608;
+}
+
+.silver {
+  --rarity: #c0c0c0;
+  --rarity-glow: rgba(192, 192, 192, 0.24);
+  --rarity-ink: #23233a;
+}
+
+.gold {
+  --rarity: #ffd700;
+  --rarity-glow: rgba(255, 215, 0, 0.26);
+  --rarity-ink: #4a2c18;
+}
+
+.diamond {
+  --rarity: #b9f2ff;
+  --rarity-glow: rgba(185, 242, 255, 0.28);
+  --rarity-ink: #123c50;
+}
+
+.legendary {
+  --rarity: #ff6b35;
+  --rarity-glow: rgba(255, 107, 53, 0.34);
+  --rarity-ink: #3d1400;
+}
+
+.tab.bronze.tabActive,
+.tab.silver.tabActive,
+.tab.gold.tabActive,
+.tab.diamond.tabActive,
+.tab.legendary.tabActive {
+  background: var(--rarity);
+  border-color: var(--rarity);
+  color: var(--rarity-ink);
+}
+
+/* ─── Achievement cards ─────────────────────────────────── */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
+}
+
+.card.cardLocked {
+  opacity: 0.55;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.card.cardLocked .medallion {
+  filter: grayscale(1);
+}
+
+.card.cardUnlocked {
+  border-color: color-mix(in srgb, var(--rarity), transparent 45%);
+  box-shadow: 0 0 18px var(--rarity-glow), var(--glass-shadow);
+}
+
+.medallion {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  font-size: 1.3rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.card.cardUnlocked .medallion {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--rarity), #ffffff 28%), var(--rarity));
+  border-color: color-mix(in srgb, var(--rarity), #ffffff 18%);
+  box-shadow: 0 4px 14px var(--rarity-glow);
+  color: var(--rarity-ink);
+}
+
+.cardBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.title {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: #ffffff;
+}
+
+.card.cardLocked .title {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.rarityBadge {
+  font-size: 11px;
+  line-height: 1.4;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: var(--rarity);
+  color: var(--rarity-ink);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.06em;
+}
+
+.description {
+  margin: 3px 0 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+  color: rgba(245, 240, 232, 0.55);
+}
+
+.progress {
+  margin-top: var(--space-2);
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.meta {
+  margin: 5px 0 0;
+  font-size: var(--font-size-sm);
+  color: rgba(245, 240, 232, 0.45);
+}
+
+/* EmptyState is authored for light surfaces — retint it for this dark page. */
+.emptyWrap {
+  --color-text-primary: var(--color-ivory);
+  --color-text-muted: rgba(245, 240, 232, 0.55);
+}

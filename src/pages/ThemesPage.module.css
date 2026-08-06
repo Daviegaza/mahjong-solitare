@@ -1,5 +1,14 @@
 /* ─── Themes Page ──────────────────────────────────────────── */
 
+/* This page sits on the app's dark root background — retint the shared
+   text tokens so --color-text-primary/secondary/muted read light-on-dark
+   instead of the app-wide (light-page) defaults. */
+.page {
+  --color-text-primary: var(--color-ivory);
+  --color-text-secondary: rgba(245, 240, 232, 0.72);
+  --color-text-muted: rgba(245, 240, 232, 0.5);
+}
+
 .tabsRow {
   display: flex;
   gap: var(--space-2);
@@ -96,6 +105,39 @@
 .previewEmoji {
   font-size: 2.2rem;
   filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+}
+
+/* Mini HUD chip rendered from the theme's live panel / accent / text
+   variables — a tiny taste of the in-game HUD. */
+.previewChip {
+  position: absolute;
+  left: var(--space-2);
+  bottom: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 1px solid;
+  border-radius: var(--radius-full);
+  backdrop-filter: blur(4px);
+}
+
+.previewDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.previewLine {
+  width: 22px;
+  height: 4px;
+  border-radius: 99px;
+  opacity: 0.9;
+}
+
+.previewLineShort {
+  width: 12px;
+  opacity: 0.75;
 }
 
 .lockOverlay {

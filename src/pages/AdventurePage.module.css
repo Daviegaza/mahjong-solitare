@@ -1,0 +1,312 @@
+/* Adventure — journey-map styling on the shared dark gradient. */
+.page {
+  background: var(--gradient-page-dark);
+  --color-text-primary: var(--color-ivory);
+  --color-text-secondary: rgba(245, 240, 232, 0.72);
+  --color-text-muted: rgba(245, 240, 232, 0.5);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  color: var(--color-text-inverse);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.headerText {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── Region tabs ────────────────────────────────────────── */
+.regionTab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: rgba(245, 240, 232, 0.6);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: color var(--transition-fast), background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.regionTabActive {
+  color: var(--color-ivory);
+  background: color-mix(in srgb, var(--region-accent) 22%, transparent);
+  border-color: var(--region-accent);
+}
+
+.regionTabLocked {
+  opacity: 0.45;
+}
+
+.tabLabel {
+  white-space: nowrap;
+}
+
+.tabStar {
+  color: var(--color-gold);
+}
+
+/* ── Region summary card ────────────────────────────────── */
+.regionSummary {
+  padding: var(--space-4);
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--region-accent) 18%, transparent), transparent 58%),
+    var(--glass-bg);
+}
+
+.summaryRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.regionIcon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--region-accent) 26%, transparent);
+  border: 1px solid var(--region-accent);
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  flex-shrink: 0;
+}
+
+.summaryText {
+  flex: 1;
+  min-width: 0;
+}
+
+.regionName {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-extrabold);
+  color: var(--color-ivory);
+}
+
+.regionMeta {
+  margin: 2px 0 0;
+  font-size: var(--font-size-xs);
+  color: rgba(245, 240, 232, 0.55);
+}
+
+.summaryStars {
+  text-align: right;
+}
+
+.starCount {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-extrabold);
+  color: var(--color-gold-light);
+}
+
+.starState {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: rgba(245, 240, 232, 0.5);
+}
+
+.regionDesc {
+  margin: var(--space-3) 0 0;
+  font-size: var(--font-size-sm);
+  color: rgba(245, 240, 232, 0.65);
+  line-height: 1.5;
+}
+
+.summaryTrack {
+  margin-top: var(--space-3);
+  background: rgba(0, 0, 0, 0.3);
+}
+
+/* ── Reward chest ───────────────────────────────────────── */
+.chest {
+  margin-top: var(--space-4);
+  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  background: rgba(201, 168, 76, 0.12);
+  border: 1px solid rgba(201, 168, 76, 0.4);
+  box-shadow: 0 0 18px rgba(201, 168, 76, 0.18);
+}
+
+.chestClaimed {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+}
+
+.chestIcon {
+  font-size: 26px;
+}
+
+.chestBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.chestName {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: #f5e7b2;
+}
+
+.chestHint {
+  margin: 2px 0 0;
+  font-size: var(--font-size-xs);
+  color: rgba(245, 240, 232, 0.55);
+}
+
+/* ── Level path ─────────────────────────────────────────── */
+.levelList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: 0;
+  margin: 0;
+}
+
+.levelItem {
+  position: relative;
+  padding-left: 34px;
+}
+
+.connector {
+  position: absolute;
+  left: 13px;
+  top: -16px;
+  bottom: -16px;
+  width: 2px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.connectorDone {
+  background: rgba(39, 174, 96, 0.4);
+}
+
+.levelButton {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 14px;
+  border-radius: var(--radius-xl);
+  text-align: left;
+}
+
+.levelCompleted {
+  background: rgba(39, 174, 96, 0.12);
+  border-color: rgba(39, 174, 96, 0.35);
+}
+
+.levelBoss {
+  background: rgba(224, 86, 138, 0.12);
+  border-color: rgba(224, 86, 138, 0.42);
+}
+
+.levelLocked {
+  opacity: 0.5;
+}
+
+.medallion {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  display: grid;
+  place-items: center;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-extrabold);
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.medallionCompleted {
+  background: var(--color-jade);
+}
+
+.medallionBoss {
+  background: #e0568a;
+}
+
+.levelBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.levelName {
+  display: block;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-ivory);
+}
+
+.levelMeta {
+  display: block;
+  font-size: var(--font-size-xs);
+  color: rgba(245, 240, 232, 0.5);
+}
+
+.stars {
+  display: inline-flex;
+  gap: 2px;
+  color: var(--color-gold);
+}
+
+.starDim {
+  opacity: 0.25;
+  filter: grayscale(1);
+}
+
+/* ── Footer rows ────────────────────────────────────────── */
+.quietRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.quietLabel {
+  flex: 1;
+  font-size: var(--font-size-sm);
+  color: rgba(245, 240, 232, 0.7);
+}
+
+.quietValue {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-extrabold);
+  color: #f5e7b2;
+}
+
+.tipRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tipText {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: rgba(245, 240, 232, 0.45);
+}
+
+.emptyText {
+  color: var(--color-text-muted);
+}

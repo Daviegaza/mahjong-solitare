@@ -4,10 +4,13 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Flower2, Zap } from 'lucide-react';
 import { useGameStore } from '@/stores/useGameStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
+import { usePlayerStore } from '@/stores/playerStore';
 import { useGameTimer } from '@/hooks/useGameTimer';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useSound } from '@/hooks/useSound';
 import { useHaptics } from '@/hooks/useHaptics';
 import { MahjongBoard } from '@/components/game/MahjongBoard';
+import type { MatchFx } from '@/components/game/MahjongBoard';
 import { BoardViewport } from '@/components/game/BoardViewport';
 import { GameToolbar } from '@/components/game/GameToolbar';
 import { PauseModal } from '@/components/modals/PauseModal';
@@ -28,6 +31,13 @@ import styles from './GamePage.module.css';
 const COACH_SEEN_KEY = 'mahjong-solitaire:match-coach-seen';
 const BURST_PARTICLES = Array.from({ length: 14 }, (_, index) => index);
 const MATCH_MESSAGES = ['Perfect pair!', 'Beautiful match!', 'Keep the flow!', 'Sharp eyes!'];
+
+/** How long the converge → flash → points-popup beat runs (ms). */
+const MATCH_FX_MS = 450;
+/** Countdown ticking starts inside this many seconds. */
+const TICK_FROM_SECONDS = 10;
+/** Ticks below this many seconds use the urgent (higher) tone. */
+const URGENT_TICK_SECONDS = 4;
 
 interface MatchBurst {
   id: number;
@@ -65,14 +75,22 @@ export const GamePage: React.FC = () => {
   } = useGameStore();
 
   const settings = useSettingsStore(s => s.settings);
+  const tileSets = usePlayerStore(s => s.tileSets);
+  const equippedTileSet = tileSets.find(tileSet => tileSet.equipped);
   const sound = useSound();
   const haptics = useHaptics();
+
+  const winStreak = usePlayerStore((s) => s.player?.winStreak ?? 0);
+  // Honours both the in-game setting and the OS `prefers-reduced-motion`.
+  const reduceMotion = useReducedMotion();
 
   const [showPause, setShowPause] = useState(false);
   const [showWin, setShowWin] = useState(false);
   const [showNoMoves, setShowNoMoves] = useState(false);
+  const [showTimeUp, setShowTimeUp] = useState(false);
   const [gameStarted, setGameStarted] = useState(false);
   const [matchBurst, setMatchBurst] = useState<MatchBurst | null>(null);
+  const [matchFx, setMatchFx] = useState<MatchFx | null>(null);
   const [nudge, setNudge] = useState('');
   const [flowNow, setFlowNow] = useState(() => Date.now());
   const [showCoach, setShowCoach] = useState(
@@ -85,16 +103,25 @@ export const GamePage: React.FC = () => {
   const prevStatusRef = useRef(session?.status);
   const burstTimerRef = useRef<number | null>(null);
   const nudgeTimerRef = useRef<number | null>(null);
+  const matchFxTimerRef = useRef<number | null>(null);
+  /** Last whole second a countdown tick was played for (avoids re-ticking). */
+  const lastTickSecondRef = useRef<number | null>(null);
+  /** Streak the round was played on, so a loss can name what was broken. */
+  const streakAtStartRef = useRef(winStreak);
 
   useEffect(() => {
     if (gameStarted) return;
     const store = useGameStore.getState();
 
+    // Per-mode budgets (and the win-streak boosters folded into them) live in
+    // exactly one place: `buildGameConfig`.
+    const streak = usePlayerStore.getState().player?.winStreak ?? 0;
+
     if (store.isActive && store.session) {
       if (!store.config) {
         const active = store.session;
         useGameStore.setState({
-          config: buildGameConfig(active.mode, active.layoutId, active.seed),
+          config: buildGameConfig(active.mode, active.layoutId, active.seed, undefined, streak),
         });
       }
       setGameStarted(true);
@@ -114,17 +141,7 @@ export const GamePage: React.FC = () => {
       seed = seed ?? challenge.seed;
     }
 
-    startGame({
-      mode,
-      layoutId,
-      seed,
-      shufflesAllowed: mode === 'zen' ? 999 : mode === 'limited-shuffle' ? 3 : 2,
-      hintsAllowed: mode === 'zen' ? 999 : 3,
-      timeLimitMs: mode === 'time-attack' ? 300000 : 0,
-      timedScore: mode === 'time-attack' || mode === 'classic',
-      useTimer: mode !== 'zen',
-      bonusObjectives: [],
-    });
+    startGame(buildGameConfig(mode, layoutId, seed, undefined, streak));
     setGameStarted(true);
   }, [gameStarted, searchParams, startGame]);
 
@@ -165,7 +182,10 @@ export const GamePage: React.FC = () => {
       prevPairsRef.current = session.pairsMatched;
       prevScoreRef.current = session.score;
       prevStatusRef.current = session.status;
+      streakAtStartRef.current = usePlayerStore.getState().player?.winStreak ?? 0;
+      lastTickSecondRef.current = null;
       setMatchBurst(null);
+      setMatchFx(null);
       return;
     }
 
@@ -182,12 +202,24 @@ export const GamePage: React.FC = () => {
       sound.playTileMatch();
       haptics.success();
 
+      // Combo ladder: the note climbs and the haptic gets heavier every tier,
+      // so a long chain is felt as well as heard. A Lotus Bloom is the bigger
+      // moment and keeps its own fanfare instead of stacking two stingers.
       if (isBloom) {
         sound.playReward();
         haptics.combo(3);
       } else if (combo > 1) {
-        sound.playCombo(Math.min(combo, 5));
-        haptics.combo(Math.min(combo, 3));
+        sound.playCombo(Math.min(combo, 8));
+        if (combo >= 5) haptics.heavy();
+        haptics.combo(combo >= 5 ? 3 : combo >= 3 ? 2 : 1);
+      }
+
+      // Converge → flash → "+N" popup, anchored on the pair that just left.
+      const [fxTile1, fxTile2] = session.removedTileIds.slice(-2);
+      if (fxTile1 && fxTile2) {
+        setMatchFx({ id: Date.now(), tile1Id: fxTile1, tile2Id: fxTile2, points });
+        if (matchFxTimerRef.current) window.clearTimeout(matchFxTimerRef.current);
+        matchFxTimerRef.current = window.setTimeout(() => setMatchFx(null), MATCH_FX_MS);
       }
 
       setMatchBurst({
@@ -222,6 +254,11 @@ export const GamePage: React.FC = () => {
       } else if (status === 'no-moves') {
         setShowNoMoves(true);
         sound.playInvalid();
+      } else if (status === 'lost') {
+        // Only the countdown can end a round as "lost"; frame it like the
+        // no-moves stop rather than as a hard fail.
+        setShowTimeUp(true);
+        sound.playInvalid();
       }
     }
 
@@ -253,9 +290,27 @@ export const GamePage: React.FC = () => {
     }
   }, [session?.id]);
 
+  // ─── Time-attack countdown tick ──────────────────────────
+  // One tick per second inside the final stretch; the last few seconds use
+  // the urgent tone.
+  useEffect(() => {
+    const limit = config?.timeLimitMs ?? 0;
+    if (!limit || !isActive || session?.status !== 'playing') {
+      lastTickSecondRef.current = null;
+      return;
+    }
+    const remainingSeconds = Math.ceil(Math.max(0, limit - timer.elapsedMs) / 1000);
+    if (remainingSeconds > TICK_FROM_SECONDS || remainingSeconds <= 0) return;
+    if (lastTickSecondRef.current === remainingSeconds) return;
+    lastTickSecondRef.current = remainingSeconds;
+    sound.playCountdownTick(remainingSeconds <= URGENT_TICK_SECONDS);
+    if (remainingSeconds <= URGENT_TICK_SECONDS) haptics.warning();
+  }, [timer.elapsedMs, config?.timeLimitMs, isActive, session?.status, sound, haptics]);
+
   useEffect(() => () => {
     if (burstTimerRef.current) window.clearTimeout(burstTimerRef.current);
     if (nudgeTimerRef.current) window.clearTimeout(nudgeTimerRef.current);
+    if (matchFxTimerRef.current) window.clearTimeout(matchFxTimerRef.current);
   }, []);
 
   const dismissCoach = useCallback(() => {
@@ -341,7 +396,9 @@ export const GamePage: React.FC = () => {
     setShowPause(false);
     setShowWin(false);
     setShowNoMoves(false);
+    setShowTimeUp(false);
     setMatchBurst(null);
+    setMatchFx(null);
     setNudge('');
     resetGame();
     setGameStarted(false);
@@ -357,6 +414,11 @@ export const GamePage: React.FC = () => {
     navigate('/results', { replace: true });
   }, [endGame, navigate]);
 
+  /** Leaves an already-ended (lost) round; `endGame` has already run. */
+  const handleResultsExit = useCallback(() => {
+    navigate('/results', { replace: true });
+  }, [navigate]);
+
   if (!session || !config) {
     return (
       <div className={styles.loading}>
@@ -369,6 +431,7 @@ export const GamePage: React.FC = () => {
   }
 
   const remainingPairs = session.totalPairs - session.pairsMatched;
+  const tilesRemaining = session.tiles.length - session.removedTileIds.length;
   const comboElapsed = Math.max(0, flowNow - session.combo.lastMatchTime);
   const comboTimeLeftPercent = session.combo.count > 1
     ? Math.max(0, 100 - (comboElapsed / SCORING.COMBO_TIME_WINDOW_MS) * 100)
@@ -406,6 +469,9 @@ export const GamePage: React.FC = () => {
         bloomFilled={bloomFilled}
         finalStretch={finalStretch}
         showCoach={showCoach && session.pairsMatched === 0 && !selectedTileId}
+        timeLimitMs={config.timeLimitMs}
+        winStreak={winStreak}
+        reducedMotion={reduceMotion}
         onPause={handlePause}
         onHint={handleHint}
         onShuffle={handleShuffle}
@@ -422,13 +488,40 @@ export const GamePage: React.FC = () => {
             scale={1}
             offsetX={0}
             offsetY={0}
-            largePrint={settings.largeTileSymbols}
-            highContrast={settings.highContrast}
-            reducedMotion={settings.reducedMotion}
+            largePrint={settings.largeTileSymbols || !!equippedTileSet?.largePrint}
+            highContrast={settings.highContrast || !!equippedTileSet?.highContrast}
+            reducedMotion={settings.reducedMotion || reduceMotion}
             showAvailableGlow={settings.showAvailableGlow}
+            matchFx={matchFx}
           />
         </BoardViewport>
 
+        {/* Combo chip: appears from x2, gets bigger and louder per tier, and
+            drains with the combo window so the pressure is visible. */}
+        <AnimatePresence>
+          {activeComboCount >= 2 && (
+            <motion.div
+              key={`combo-${activeComboCount}`}
+              className={`${styles.comboChip} ${reduceMotion ? styles.comboChipStatic : ''}`}
+              style={
+                {
+                  '--combo-left': `${comboTimeLeftPercent}%`,
+                  '--combo-tier': Math.min(activeComboCount, 6),
+                } as React.CSSProperties
+              }
+              initial={reduceMotion ? false : { opacity: 0, scale: 0.5, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.7 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 16 }}
+              role="status"
+              aria-label={`Combo x${activeComboCount}, ${session.combo.multiplier} times score`}
+            >
+              <span className={styles.comboRing} aria-hidden="true" />
+              <strong>x{activeComboCount}</strong>
+              <small>{session.combo.multiplier}x score</small>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <div className={styles.feedbackLayer} aria-live="polite">
           <AnimatePresence>
@@ -500,6 +593,22 @@ export const GamePage: React.FC = () => {
         onRestart={handleRestart}
         shufflesRemaining={config.shufflesAllowed - session.shufflesUsed}
         canUndo={session.moveHistory.length > 0}
+        tilesRemaining={tilesRemaining}
+        totalTiles={session.tiles.length}
+      />
+
+      <NoMovesModal
+        open={showTimeUp}
+        variant="time-up"
+        onShuffle={handleShuffle}
+        onUndo={handleUndo}
+        onRestart={handleRestart}
+        onExit={handleResultsExit}
+        shufflesRemaining={config.shufflesAllowed - session.shufflesUsed}
+        canUndo={false}
+        tilesRemaining={tilesRemaining}
+        totalTiles={session.tiles.length}
+        streakLost={streakAtStartRef.current}
       />
 
       <WinModal

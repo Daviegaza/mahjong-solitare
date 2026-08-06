@@ -1,8 +1,11 @@
-import React, { Suspense, lazy } from 'react';
-import { Navigate, Routes, Route, useLocation } from 'react-router-dom';
+import React, { Suspense, lazy, useCallback } from 'react';
+import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BottomNavigation } from '@/components/navigation/BottomNavigation';
 import { LoadingScreen } from '@/components/common/LoadingScreen';
+import { SplashScreen } from '@/pages/SplashScreen';
+import { usePlayerStore } from '@/stores/playerStore';
+import { loadData } from '@/engine/persistence';
 
 // Lazy-loaded pages
 const OnboardingPage = lazy(() => import('@/pages/OnboardingPage').then(m => ({ default: m.OnboardingPage })));
@@ -27,7 +30,35 @@ const HowToPlayPage = lazy(() => import('@/pages/HowToPlayPage').then(m => ({ de
 
 const HIDE_NAV_PATHS = ['/game', '/onboarding', '/profile-setup'];
 function shouldShowNav(pathname: string): boolean {
+  if (pathname === '/') return false; // splash / first-run gate
   return !HIDE_NAV_PATHS.some(p => pathname.startsWith(p));
+}
+
+/** localStorage keys written by the player store (read-only here). */
+const ONBOARDING_KEY = 'mahjong-solitaire:onboarding';
+const PLAYER_KEY = 'mahjong-solitaire:player';
+
+/** Read-only check for whether this device has already been through the intro. */
+function hasOnboarded(): boolean {
+  return loadData<boolean>(ONBOARDING_KEY, false) || loadData<unknown>(PLAYER_KEY, null) !== null;
+}
+
+/**
+ * First-run gate on `/`: shows the splash briefly (tap to skip), then routes
+ * returning players straight to the lobby and new players into onboarding →
+ * profile setup → lobby.
+ */
+function FirstRunGate() {
+  const navigate = useNavigate();
+  const player = usePlayerStore(state => state.player);
+  const onboardingCompleted = usePlayerStore(state => state.onboardingCompleted);
+
+  const handleFinish = useCallback(() => {
+    const returning = player !== null || onboardingCompleted || hasOnboarded();
+    navigate(returning ? '/lobby' : '/onboarding', { replace: true });
+  }, [navigate, onboardingCompleted, player]);
+
+  return <SplashScreen onFinish={handleFinish} />;
 }
 
 const pageVariants = {
@@ -64,7 +95,7 @@ export function App() {
       }}>
         <AnimatePresence mode="wait">
           <Routes location={location} key={location.pathname}>
-            <Route path="/" element={<Navigate to="/lobby" replace />} />
+            <Route path="/" element={<FirstRunGate />} />
             <Route path="/onboarding" element={<AnimatedPage><OnboardingPage /></AnimatedPage>} />
             <Route path="/profile-setup" element={<AnimatedPage><ProfileSetupPage /></AnimatedPage>} />
             <Route path="/lobby" element={<AnimatedPage><LobbyPage /></AnimatedPage>} />

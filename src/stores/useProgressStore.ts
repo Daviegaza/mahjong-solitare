@@ -5,7 +5,6 @@
 // the player profile counters in sync.
 
 import { create } from 'zustand';
-import { XP } from '@/constants';
 import { createDefaultAchievements } from '@/data/achievements';
 import { createDefaultMissions } from '@/data/missions';
 import { loadData, saveData } from '@/engine/persistence';
@@ -82,11 +81,63 @@ const defaultSave: ProgressSave = {
   totalClearedTimeMs: 0,
 };
 
+/**
+ * Hydrates a possibly partial or legacy save (older builds persisted a
+ * slightly different shape under the same key) onto the current defaults, so
+ * new missions, achievements and fields appear after updates and missing
+ * fields are tolerated.
+ */
+function normalizeSave(stored: Partial<ProgressSave> | null): ProgressSave {
+  if (!stored || typeof stored !== 'object') return defaultSave;
+  const now = Date.now();
+
+  // Expired missions are dropped; missing catalog entries are appended.
+  const storedMissions = Array.isArray(stored.missions)
+    ? stored.missions.filter((m) => m && (m.expiresAt === null || m.expiresAt >= now))
+    : [];
+  const missions = [
+    ...storedMissions,
+    ...createDefaultMissions().filter((d) => !storedMissions.some((m) => m.id === d.id)),
+  ];
+
+  // Stored achievement progress is merged onto a fresh catalog.
+  const storedAchievements = Array.isArray(stored.achievements) ? stored.achievements : [];
+  const achievements = createDefaultAchievements().map((base) => {
+    const saved = storedAchievements.find((a) => a && a.id === base.id);
+    return saved ? { ...base, ...saved } : base;
+  });
+
+  const statistics: GameStatistics = stored.statistics
+    ? {
+        ...createDefaultStatistics(),
+        ...stored.statistics,
+        modeStats: { ...defaultModeStats(), ...(stored.statistics.modeStats ?? {}) },
+      }
+    : createDefaultStatistics();
+
+  return {
+    missions,
+    achievements,
+    statistics,
+    matchHistory: Array.isArray(stored.matchHistory) ? stored.matchHistory : [],
+    perfectGames: typeof stored.perfectGames === 'number' ? stored.perfectGames : 0,
+    totalClearedTimeMs:
+      typeof stored.totalClearedTimeMs === 'number' ? stored.totalClearedTimeMs : 0,
+  };
+}
+
 const initialSave =
-  typeof window === 'undefined' ? defaultSave : loadData<ProgressSave>(PROGRESS_KEY, defaultSave);
+  typeof window === 'undefined'
+    ? defaultSave
+    : normalizeSave(loadData<Partial<ProgressSave> | null>(PROGRESS_KEY, null));
 
 /** Everything a finished game reports to the progress system. */
 export interface GameResultInput {
+  /**
+   * Id of the finished game session. When provided, the same session is
+   * recorded at most once — duplicate calls return the cached result.
+   */
+  sessionId?: string;
   mode: GameMode;
   layoutId: string;
   layoutName: string;
@@ -241,6 +292,8 @@ interface ProgressState {
 
   /** Records a finished game: statistics, history, missions, achievements, player counters. */
   recordGameResult: (result: GameResultInput) => GameProgressResult;
+  /** Convenience wrapper around `recordGameResult` taking a match-history entry. */
+  recordMatch: (entry: MatchHistory & { sessionId?: string; undosUsed?: number }) => void;
   /** Claims the reward of a completed mission. Returns null when not claimable. */
   claimMissionReward: (missionId: string) => Reward | null;
   /** Resets expired daily / weekly missions to a fresh state. */
@@ -255,6 +308,57 @@ export const useProgressStore = create<ProgressState>()((set, get) => {
     saveData(PROGRESS_KEY, next);
   }
 
+  /**
+   * The last recorded session and its result (in-memory). The game store
+   * records a game the moment it ends and the results page records it again
+   * with extra context — this cache keeps it counted exactly once.
+   */
+  let lastRecorded: { sessionId: string; result: GameProgressResult } | null = null;
+
+  /**
+   * Re-checks the adventure achievements when adventure context arrives for a
+   * game that was already recorded without it (the results page completes the
+   * adventure level after the game store has recorded the win).
+   */
+  function refreshAdventureAchievements(result: GameResultInput): Achievement[] {
+    const values: Record<string, number | undefined> = {
+      'ach-adventure-region': result.adventureRegionsCompleted,
+      'ach-boss-slayer': result.bossLevelsCleared,
+    };
+    const unlocked: Achievement[] = [];
+    let changed = false;
+    const achievements = get().achievements.map((achievement) => {
+      const value = values[achievement.id];
+      if (value === undefined) return achievement;
+      const progress = Math.max(achievement.progress, value);
+      if (!achievement.unlocked && progress >= achievement.target) {
+        const next = { ...achievement, progress, unlocked: true, unlockedAt: Date.now() };
+        unlocked.push(next);
+        applyReward(next.reward);
+        changed = true;
+        return next;
+      }
+      if (progress !== achievement.progress) {
+        changed = true;
+        return { ...achievement, progress };
+      }
+      return achievement;
+    });
+    if (changed) {
+      const state = get();
+      set({ achievements });
+      persist({
+        missions: state.missions,
+        achievements,
+        statistics: state.statistics,
+        matchHistory: state.matchHistory,
+        perfectGames: state.perfectGames,
+        totalClearedTimeMs: state.totalClearedTimeMs,
+      });
+    }
+    return unlocked;
+  }
+
   return {
     missions: initialSave.missions,
     achievements: initialSave.achievements,
@@ -264,6 +368,26 @@ export const useProgressStore = create<ProgressState>()((set, get) => {
     totalClearedTimeMs: initialSave.totalClearedTimeMs,
 
     recordGameResult: (result) => {
+      // Each session is recorded exactly once. A duplicate call is answered
+      // from the cache, topped up with any adventure achievements the first
+      // recording could not evaluate yet.
+      if (result.sessionId && lastRecorded && lastRecorded.sessionId === result.sessionId) {
+        const extraUnlocks = refreshAdventureAchievements(result);
+        if (extraUnlocks.length > 0) {
+          lastRecorded = {
+            sessionId: result.sessionId,
+            result: {
+              completedMissions: lastRecorded.result.completedMissions,
+              unlockedAchievements: [
+                ...lastRecorded.result.unlockedAchievements,
+                ...extraUnlocks,
+              ],
+            },
+          };
+        }
+        return lastRecorded.result;
+      }
+
       const { missions, achievements, statistics, matchHistory, perfectGames } = get();
       const player = usePlayerStore.getState().player;
       const playerLevel = player?.level ?? 1;
@@ -359,23 +483,16 @@ export const useProgressStore = create<ProgressState>()((set, get) => {
       };
 
       // ─── Player profile ──────────────────────────────────
+      // Counter ownership: `playerStore.updateAfterGame` (called once per game
+      // from `gameStore.endGame`) owns every per-game profile counter —
+      // boardsPlayed, boardsCleared, totalPairsMatched, bestTime, highestScore,
+      // highestCombo, stars — and the coin/XP grant. This store must NOT touch
+      // them or they would be counted twice per game. The only profile field
+      // written here is `favoriteLayout`, which is derived from the match
+      // history that only this store keeps.
       const current = usePlayerStore.getState().player;
-      if (current) {
-        usePlayerStore.getState().updatePlayer({
-          boardsPlayed: current.boardsPlayed + 1,
-          boardsCleared: current.boardsCleared + (result.cleared ? 1 : 0),
-          totalPairsMatched: current.totalPairsMatched + result.pairsMatched,
-          bestTime:
-            result.cleared
-              ? current.bestTime === null
-                ? result.timeMs
-                : Math.min(current.bestTime, result.timeMs)
-              : current.bestTime,
-          highestScore: Math.max(current.highestScore, result.score),
-          highestCombo: Math.max(current.highestCombo, result.highestCombo),
-          favoriteLayout,
-          lastPlayedAt: Date.now(),
-        });
+      if (current && current.favoriteLayout !== favoriteLayout) {
+        usePlayerStore.getState().updatePlayer({ favoriteLayout });
       }
 
       // ─── Missions ────────────────────────────────────────
@@ -413,8 +530,9 @@ export const useProgressStore = create<ProgressState>()((set, get) => {
         return { ...achievement, progress };
       });
 
-      // ─── XP for playing ──────────────────────────────────
-      applyReward({ xp: XP.PER_GAME + (result.cleared ? XP.PER_CLEAR : 0) });
+      // XP for playing is granted by `playerStore.updateAfterGame` (see the
+      // counter-ownership note above), never here — otherwise a single game
+      // would pay out twice. Achievement rewards below are unrelated one-offs.
 
       const nextSave: ProgressSave = {
         missions: missionsNext,
@@ -434,7 +552,31 @@ export const useProgressStore = create<ProgressState>()((set, get) => {
         totalClearedTimeMs,
       });
 
-      return { completedMissions, unlockedAchievements: unlocked };
+      const progressResult: GameProgressResult = {
+        completedMissions,
+        unlockedAchievements: unlocked,
+      };
+      if (result.sessionId) {
+        lastRecorded = { sessionId: result.sessionId, result: progressResult };
+      }
+      return progressResult;
+    },
+
+    recordMatch: (entry) => {
+      get().recordGameResult({
+        sessionId: entry.sessionId,
+        mode: entry.mode,
+        layoutId: entry.layoutId,
+        layoutName: entry.layoutName,
+        score: entry.score,
+        timeMs: entry.timeMs,
+        cleared: entry.cleared,
+        pairsMatched: entry.pairsMatched,
+        highestCombo: entry.highestCombo,
+        hintsUsed: entry.hintsUsed,
+        shufflesUsed: entry.shufflesUsed,
+        undosUsed: entry.undosUsed ?? 0,
+      });
     },
 
     claimMissionReward: (missionId) => {

@@ -58,6 +58,17 @@ function ThemeCard({
 }) {
   const lockedByLevel = !theme.purchased && level < theme.unlockLevel;
 
+  // Live preview straight from the theme's board variables, so the card
+  // shows the actual in-game table gradient, panel and accent colors.
+  const vars = theme.cssVariables;
+  const bgTop = vars['--board-bg-top'] ?? theme.previewColor;
+  const bgMid = vars['--board-bg'] ?? theme.previewColor;
+  const bgBottom = vars['--board-bg-bottom'] ?? 'rgba(0, 0, 0, 0.55)';
+  const accent = vars['--board-accent'] ?? '#c9a84c';
+  const panel = vars['--board-panel'] ?? 'rgba(0, 0, 0, 0.4)';
+  const panelBorder = vars['--board-panel-border'] ?? 'rgba(255, 255, 255, 0.25)';
+  const text = vars['--board-text'] ?? '#ffffff';
+
   const meta = theme.equipped
     ? 'Currently equipped'
     : theme.purchased
@@ -77,11 +88,23 @@ function ThemeCard({
       <div
         className={styles.preview}
         style={{
-          background: `linear-gradient(160deg, ${theme.previewColor} 0%, rgba(0, 0, 0, 0.4) 130%)`,
+          background: `linear-gradient(160deg, ${bgTop} 0%, ${bgMid} 55%, ${bgBottom} 100%)`,
         }}
       >
         <span className={styles.previewEmoji} aria-hidden="true">
           {CATEGORY_EMOJI[theme.category]}
+        </span>
+        <span
+          className={styles.previewChip}
+          style={{ background: panel, borderColor: panelBorder }}
+          aria-hidden="true"
+        >
+          <span className={styles.previewDot} style={{ background: accent }} />
+          <span className={styles.previewLine} style={{ background: text }} />
+          <span
+            className={`${styles.previewLine} ${styles.previewLineShort}`}
+            style={{ background: accent }}
+          />
         </span>
         {theme.equipped && (
           <motion.span
@@ -156,7 +179,7 @@ export const ThemesPage: React.FC = () => {
   };
 
   return (
-    <div className="page-container">
+    <div className={`page-container ${styles.page}`}>
       <ShopHeader title="Themes" />
 
       <div className={styles.tabsRow} role="tablist" aria-label="Theme categories">

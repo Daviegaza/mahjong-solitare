@@ -128,7 +128,7 @@ function Tile({ symbol, className }: { symbol: string; className?: string }) {
 export const HowToPlayPage: React.FC = () => {
   return (
     <div className={styles.page}>
-      <MobileHeader title="How to Play" showBack rightAction={<span aria-hidden="true" />} />
+      <MobileHeader title="How to Play" showBack rightAction={<span aria-hidden="true" />} dark />
 
       <div className={styles.content}>
         {/* ── Basics ───────────────────────────────────────── */}

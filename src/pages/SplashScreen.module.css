@@ -1,0 +1,108 @@
+.root {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--gradient-page-forest);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 34%, rgba(201, 168, 76, 0.12), transparent 42%);
+}
+
+.floatingTile {
+  position: absolute;
+  filter: blur(1px);
+  pointer-events: none;
+}
+
+.floatingTile.one {
+  top: 10%;
+  left: 10%;
+  font-size: 42px;
+  opacity: 0.14;
+}
+
+.floatingTile.two {
+  top: 18%;
+  right: 12%;
+  font-size: 34px;
+  opacity: 0.12;
+}
+
+.floatingTile.three {
+  bottom: 22%;
+  left: 16%;
+  font-size: 30px;
+  opacity: 0.1;
+}
+
+.logoTile {
+  width: 96px;
+  height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 30px;
+  border: 2px solid var(--color-gold);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(160deg, #faf7f0 0%, #e8dcc8 100%);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), var(--shadow-gold);
+}
+
+.logoGlyph {
+  font-size: 54px;
+  line-height: 1;
+}
+
+.title {
+  margin: 0;
+  padding: 0 var(--space-4);
+  font-size: var(--font-size-5xl);
+  font-weight: var(--font-weight-extrabold);
+  letter-spacing: 0.01em;
+  text-align: center;
+  background: linear-gradient(135deg, #e0c878 0%, #c9a84c 40%, #f5e7b2 65%, #b8963c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.4));
+}
+
+.tagline {
+  margin: 14px 0 0;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(245, 240, 232, 0.65);
+}
+
+.loader {
+  position: absolute;
+  bottom: max(var(--safe-area-bottom), 48px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(72%, 240px);
+}
+
+.loaderTrack {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.skipHint {
+  margin: 12px 0 0;
+  text-align: center;
+  font-size: var(--font-size-xs);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(245, 240, 232, 0.45);
+}

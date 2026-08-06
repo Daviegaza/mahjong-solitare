@@ -4,7 +4,9 @@ import { AnimatePresence, motion } from 'framer-motion';
 import type { Variants } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { PrimaryButton } from '@/components/common';
+import { useReducedMotion } from '@/hooks';
 import { usePlayerStore } from '@/stores/playerStore';
+import styles from './OnboardingPage.module.css';
 
 interface OnboardingSlide {
   icon: string;
@@ -51,6 +53,7 @@ const SWIPE_THRESHOLD_PX = 50;
 export const OnboardingPage: React.FC = () => {
   const navigate = useNavigate();
   const completeOnboarding = usePlayerStore((state) => state.completeOnboarding);
+  const reducedMotion = useReducedMotion();
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const touchStartX = useRef<number | null>(null);
@@ -92,49 +95,17 @@ export const OnboardingPage: React.FC = () => {
   };
 
   return (
-    <div
-      style={{
-        minHeight: '100dvh',
-        display: 'flex',
-        flexDirection: 'column',
-        background: 'linear-gradient(180deg, #0e2a1f 0%, #14503a 52%, #0b1f16 100%)',
-        color: 'var(--color-text-inverse)',
-      }}
-    >
+    <div className={styles.page}>
       {/* Header: brand + skip */}
-      <header
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: 'calc(var(--safe-area-top) + 14px) 20px 0',
-        }}
-      >
-        <span style={{ fontSize: 'var(--font-size-sm)', fontWeight: 700, letterSpacing: 1, color: 'var(--color-gold-light)' }}>
-          🀄 MAHJONG SOLITAIRE
-        </span>
-        <button
-          type="button"
-          onClick={finish}
-          style={{
-            fontSize: 'var(--font-size-sm)',
-            fontWeight: 600,
-            color: 'rgba(245, 240, 232, 0.6)',
-            padding: '8px 12px',
-            borderRadius: 'var(--radius-full)',
-            transition: 'color var(--transition-fast)',
-          }}
-        >
+      <header className={styles.header}>
+        <span className={styles.brand}>🀄 Mahjong Solitaire</span>
+        <button type="button" onClick={finish} className={`${styles.skip} press-scale`}>
           Skip
         </button>
       </header>
 
       {/* Slide area */}
-      <div
-        style={{ position: 'relative', flex: 1, overflow: 'hidden' }}
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
-      >
+      <div className={styles.slideArea} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
         <AnimatePresence initial={false} custom={direction}>
           <motion.div
             key={index}
@@ -144,73 +115,24 @@ export const OnboardingPage: React.FC = () => {
             animate="center"
             exit="exit"
             transition={{ duration: 0.3, ease: 'easeOut' }}
-            style={{
-              position: 'absolute',
-              inset: 0,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '0 32px',
-            }}
+            className={styles.slide}
           >
             <motion.div
-              style={{
-                width: 104,
-                height: 104,
-                borderRadius: 'var(--radius-full)',
-                background: 'rgba(245, 240, 232, 0.08)',
-                border: '2px solid rgba(201, 168, 76, 0.55)',
-                boxShadow: 'var(--shadow-gold)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: 48,
-                marginBottom: 28,
-              }}
-              animate={{ scale: [1, 1.05, 1] }}
+              className={styles.medallion}
+              animate={reducedMotion ? undefined : { scale: [1, 1.05, 1] }}
               transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
             >
               <span aria-hidden="true">{SLIDES[index].icon}</span>
             </motion.div>
-            <h1
-              style={{
-                margin: 0,
-                fontSize: 'var(--font-size-4xl)',
-                fontWeight: 800,
-                textAlign: 'center',
-                color: '#f5f0e8',
-              }}
-            >
-              {SLIDES[index].title}
-            </h1>
-            <p
-              style={{
-                margin: '14px 0 0',
-                fontSize: 'var(--font-size-base)',
-                lineHeight: 1.6,
-                textAlign: 'center',
-                color: 'rgba(245, 240, 232, 0.72)',
-                maxWidth: 300,
-              }}
-            >
-              {SLIDES[index].description}
-            </p>
+            <h1 className={styles.slideTitle}>{SLIDES[index].title}</h1>
+            <p className={styles.slideDescription}>{SLIDES[index].description}</p>
           </motion.div>
         </AnimatePresence>
       </div>
 
       {/* Footer: dots + controls */}
-      <footer
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: 18,
-          padding: '0 20px calc(var(--safe-area-bottom) + 28px)',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }} role="tablist" aria-label="Onboarding slides">
+      <footer className={styles.footer}>
+        <div className={styles.dots} role="tablist" aria-label="Onboarding slides">
           {SLIDES.map((slide, dotIndex) => (
             <button
               key={slide.title}
@@ -219,36 +141,18 @@ export const OnboardingPage: React.FC = () => {
               aria-selected={dotIndex === index}
               aria-label={`Slide ${dotIndex + 1}: ${slide.title}`}
               onClick={() => goTo(dotIndex)}
-              style={{
-                height: 8,
-                width: dotIndex === index ? 26 : 8,
-                borderRadius: 'var(--radius-full)',
-                background: dotIndex === index ? 'var(--color-gold)' : 'rgba(245, 240, 232, 0.25)',
-                transition: 'all var(--transition-normal)',
-                padding: 0,
-              }}
+              className={`${styles.dot} ${dotIndex === index ? styles.dotActive : ''}`}
             />
           ))}
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', maxWidth: 420 }}>
+        <div className={styles.controls}>
           <button
             type="button"
             onClick={() => goTo(index - 1)}
             disabled={index === 0}
             aria-label="Previous slide"
-            style={{
-              width: 48,
-              height: 48,
-              borderRadius: 'var(--radius-full)',
-              background: 'rgba(245, 240, 232, 0.08)',
-              color: 'rgba(245, 240, 232, 0.8)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-              opacity: index === 0 ? 0.35 : 1,
-            }}
+            className={`${styles.prev} press-scale`}
           >
             <ChevronLeft size={22} />
           </button>

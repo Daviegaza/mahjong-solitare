@@ -7,10 +7,21 @@ import { useAdventureStore } from '@/stores/useAdventureStore';
 import { usePlayerStore } from '@/stores/playerStore';
 import { getLayoutMeta } from '@/data/layouts';
 import { saveData } from '@/engine/persistence';
-import type { AdventureLevel, AdventureRegion, Reward } from '@/types';
+import type { AdventureLevel, Reward } from '@/types';
+import styles from './AdventurePage.module.css';
 
 /** localStorage key consumed by the results screen after a game. */
 const ACTIVE_ADVENTURE_KEY = 'mahjong-solitaire:active-adventure';
+
+const listVariants = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.06 } },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 14 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.35, ease: 'easeOut' as const } },
+};
 
 /** Human-readable summary of a reward object. */
 function rewardSummary(reward: Reward): string {
@@ -26,19 +37,11 @@ function rewardSummary(reward: Reward): string {
   return parts.length > 0 ? parts.join(', ') : 'a mystery';
 }
 
-function Stars({ count, size = 16 }: { count: number; size?: number }) {
+function Stars({ count }: { count: number }) {
   return (
-    <span
-      role="img"
-      aria-label={`${count} of 3 stars`}
-      style={{ display: 'inline-flex', gap: 2, color: 'var(--color-gold)', fontSize: size }}
-    >
+    <span role="img" aria-label={`${count} of 3 stars`} className={styles.stars}>
       {[0, 1, 2].map((index) => (
-        <span
-          key={index}
-          aria-hidden="true"
-          style={{ opacity: index < count ? 1 : 0.25, filter: index < count ? 'none' : 'grayscale(1)' }}
-        >
+        <span key={index} aria-hidden="true" className={index < count ? undefined : styles.starDim}>
           ★
         </span>
       ))}
@@ -48,34 +51,37 @@ function Stars({ count, size = 16 }: { count: number; size?: number }) {
 
 function LevelNode({
   level,
-  region,
   onPlay,
 }: {
   level: AdventureLevel;
-  region: AdventureRegion;
   onPlay: (level: AdventureLevel) => void;
 }) {
   const isBoss = level.isBoss;
+  const buttonClass = [
+    'glass-panel',
+    'press-scale',
+    styles.levelButton,
+    level.completed ? styles.levelCompleted : '',
+    !level.completed && isBoss ? styles.levelBoss : '',
+    level.unlocked ? '' : styles.levelLocked,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  const medallionClass = [
+    styles.medallion,
+    level.completed ? styles.medallionCompleted : '',
+    !level.completed && isBoss ? styles.medallionBoss : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return (
-    <motion.li
-      initial={{ opacity: 0, x: -10 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.3 }}
-      style={{ position: 'relative', paddingLeft: 34 }}
-    >
+    <motion.li variants={itemVariants} className={styles.levelItem}>
       {/* Connecting line */}
       <span
         aria-hidden="true"
-        style={{
-          position: 'absolute',
-          left: 13,
-          top: -16,
-          bottom: -16,
-          width: 2,
-          background: level.completed
-            ? 'rgba(39, 174, 96, 0.4)'
-            : 'rgba(255, 255, 255, 0.1)',
-        }}
+        className={`${styles.connector} ${level.completed ? styles.connectorDone : ''}`}
       />
       <button
         type="button"
@@ -86,57 +92,14 @@ function LevelNode({
             ? `Play ${level.name}`
             : `${level.name}, locked — ${level.lockedMessage ?? 'complete the previous level'}`
         }
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 12,
-          width: '100%',
-          padding: '12px 14px',
-          borderRadius: 16,
-          textAlign: 'left',
-          background: level.completed
-            ? 'rgba(39, 174, 96, 0.1)'
-            : isBoss
-              ? 'rgba(224, 86, 138, 0.12)'
-              : 'rgba(255, 255, 255, 0.055)',
-          border: `1px solid ${
-            level.completed
-              ? 'rgba(39, 174, 96, 0.35)'
-              : isBoss
-                ? 'rgba(224, 86, 138, 0.4)'
-                : 'rgba(255, 255, 255, 0.09)'
-          }`,
-          opacity: level.unlocked ? 1 : 0.5,
-          transition: 'transform var(--transition-fast)',
-        }}
+        className={buttonClass}
       >
-        <span
-          style={{
-            width: 26,
-            height: 26,
-            borderRadius: 'var(--radius-full)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: 'var(--font-size-xs)',
-            fontWeight: 800,
-            flexShrink: 0,
-            background: level.completed
-              ? 'var(--color-jade)'
-              : isBoss
-                ? '#e0568a'
-                : 'rgba(255, 255, 255, 0.12)',
-            color: '#fff',
-          }}
-          aria-hidden="true"
-        >
+        <span className={medallionClass} aria-hidden="true">
           {level.completed ? '✓' : level.isBoss ? '👑' : level.index}
         </span>
-        <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: 'block', fontSize: 'var(--font-size-sm)', fontWeight: 700, color: '#f5f0e8' }}>
-            {level.name}
-          </span>
-          <span style={{ display: 'block', fontSize: 'var(--font-size-xs)', color: 'rgba(245, 240, 232, 0.5)' }}>
+        <span className={styles.levelBody}>
+          <span className={styles.levelName}>{level.name}</span>
+          <span className={styles.levelMeta}>
             {level.unlocked
               ? `${getLayoutMeta(level.layoutId).name} · ${level.objectives.length} objective${level.objectives.length === 1 ? '' : 's'}`
               : (level.lockedMessage ?? 'Locked')}
@@ -184,9 +147,9 @@ export const AdventurePage: React.FC = () => {
   if (!player) return null;
   if (!activeRegion) {
     return (
-      <div className="page-container" style={{ background: 'var(--color-bg-dark)' }}>
+      <div className={`page-container ${styles.page}`}>
         <div className="page-content">
-          <p style={{ color: 'var(--color-text-muted)' }}>No adventure regions available.</p>
+          <p className={styles.emptyText}>No adventure regions available.</p>
         </div>
       </div>
     );
@@ -215,205 +178,142 @@ export const AdventurePage: React.FC = () => {
   const chestAvailable = activeRegion.completed && chest !== null && !chest.claimed;
 
   return (
-    <div
-      className="page-container"
-      style={{ background: 'linear-gradient(180deg, #1a2a3e 0%, #141428 100%)' }}
-    >
-      <div
-        className="page-content"
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 16,
-          color: 'var(--color-text-inverse)',
-        }}
-      >
-        <header style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <IconButton
-            icon={<ArrowLeft size={20} />}
-            label="Go back"
-            variant="ghost"
-            onClick={() => navigate('/modes')}
-          />
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <h1 style={{ margin: 0, fontSize: 'var(--font-size-2xl)', fontWeight: 800, color: '#f5f0e8' }}>
-              Adventure
-            </h1>
-            <p style={{ margin: '2px 0 0', fontSize: 'var(--font-size-sm)', color: 'rgba(245, 240, 232, 0.55)' }}>
-              {regions.filter((region) => region.completed).length} of {regions.length} regions completed
-            </p>
-          </div>
-        </header>
-
-        {/* ── Region tabs ──────────────────────────────────── */}
-        <div className="scrollable-row" role="tablist" aria-label="Adventure regions">
-          {regions.map((region) => {
-            const active = region.id === activeRegion.id;
-            return (
-              <button
-                key={region.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setActiveRegionId(region.id)}
-                disabled={!region.unlocked}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  padding: '10px 14px',
-                  borderRadius: 'var(--radius-full)',
-                  fontSize: 'var(--font-size-sm)',
-                  fontWeight: 700,
-                  color: active ? '#f5f0e8' : 'rgba(245, 240, 232, 0.55)',
-                  background: active ? `${region.color}33` : 'rgba(255, 255, 255, 0.05)',
-                  border: `1px solid ${active ? region.color : 'rgba(255, 255, 255, 0.08)'}`,
-                  opacity: region.unlocked ? 1 : 0.45,
-                }}
-              >
-                <span aria-hidden="true">{region.icon}</span>
-                <span style={{ whiteSpace: 'nowrap' }}>{region.name}</span>
-                {region.completed && (
-                  <span aria-hidden="true" style={{ color: 'var(--color-gold)' }}>
-                    ★
-                  </span>
-                )}
-                {!region.unlocked && <Lock size={12} aria-hidden="true" />}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* ── Region summary ───────────────────────────────── */}
-        <section
-          style={{
-            padding: '16px',
-            borderRadius: 18,
-            background: `${activeRegion.color}1f`,
-            border: `1px solid ${activeRegion.color}55`,
-          }}
-          aria-label={`${activeRegion.name} summary`}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div
-              style={{
-                width: 48,
-                height: 48,
-                borderRadius: 'var(--radius-lg)',
-                background: `${activeRegion.color}33`,
-                border: `1px solid ${activeRegion.color}`,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: 26,
-                flexShrink: 0,
-              }}
-              aria-hidden="true"
-            >
-              {activeRegion.icon}
-            </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <h2 style={{ margin: 0, fontSize: 'var(--font-size-lg)', fontWeight: 800, color: '#f5f0e8' }}>
-                {activeRegion.name}
-              </h2>
-              <p style={{ margin: '2px 0 0', fontSize: 'var(--font-size-xs)', color: 'rgba(245, 240, 232, 0.55)' }}>
-                {unlockedLevels} of {activeRegion.levels.length} levels unlocked
-              </p>
-            </div>
-            <div style={{ textAlign: 'right' }}>
-              <p style={{ margin: 0, fontSize: 'var(--font-size-sm)', fontWeight: 800, color: 'var(--color-gold-light)' }}>
-                ★ {activeRegion.starsEarned}/{activeRegion.totalStars}
-              </p>
-              <p style={{ margin: 0, fontSize: 'var(--font-size-xs)', color: 'rgba(245, 240, 232, 0.5)' }}>
-                {activeRegion.completed ? 'Completed' : 'In progress'}
-              </p>
-            </div>
-          </div>
-          <p style={{ margin: '12px 0 0', fontSize: 'var(--font-size-sm)', color: 'rgba(245, 240, 232, 0.6)', lineHeight: 1.5 }}>
-            {activeRegion.description}
-          </p>
-
-          <div className="progress-bar" style={{ marginTop: 12, background: 'rgba(0, 0, 0, 0.3)' }}>
-            <div
-              className="progress-bar-fill gold"
-              style={{
-                width: `${Math.min(100, (activeRegion.starsEarned / Math.max(1, activeRegion.totalStars)) * 100)}%`,
-              }}
+    <div className={`page-container ${styles.page}`}>
+      <div className="page-content">
+        <motion.div className={styles.stack} variants={listVariants} initial="hidden" animate="show">
+          <motion.header className={styles.header} variants={itemVariants}>
+            <IconButton
+              icon={<ArrowLeft size={20} />}
+              label="Go back"
+              variant="ghost"
+              onClick={() => navigate('/modes')}
             />
-          </div>
+            <div className={styles.headerText}>
+              <h1 className="page-title">Adventure</h1>
+              <p className="page-subtitle">
+                {regions.filter((region) => region.completed).length} of {regions.length} regions completed
+              </p>
+            </div>
+          </motion.header>
 
-          {/* ── Reward chest ───────────────────────────────── */}
-          {chest && (
-            <div
-              style={{
-                marginTop: 14,
-                padding: '12px 14px',
-                borderRadius: 14,
-                background: chest.claimed
-                  ? 'rgba(255, 255, 255, 0.04)'
-                  : 'rgba(201, 168, 76, 0.12)',
-                border: `1px solid ${chest.claimed ? 'rgba(255, 255, 255, 0.08)' : 'rgba(201, 168, 76, 0.4)'}`,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 12,
-              }}
-            >
-              <span style={{ fontSize: 26 }} aria-hidden="true">
-                {chest.claimed ? '📦' : '🎁'}
-              </span>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ margin: 0, fontSize: 'var(--font-size-sm)', fontWeight: 700, color: '#f5e7b2' }}>
-                  {chest.name}
-                </p>
-                <p style={{ margin: '2px 0 0', fontSize: 'var(--font-size-xs)', color: 'rgba(245, 240, 232, 0.55)' }}>
-                  {chest.claimed ? 'Opened' : chest.unlockCondition}
+          {/* ── Region tabs ──────────────────────────────────── */}
+          <motion.div
+            className="scrollable-row"
+            role="tablist"
+            aria-label="Adventure regions"
+            variants={itemVariants}
+          >
+            {regions.map((region) => {
+              const active = region.id === activeRegion.id;
+              return (
+                <button
+                  key={region.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveRegionId(region.id)}
+                  disabled={!region.unlocked}
+                  className={`press-scale ${styles.regionTab} ${active ? styles.regionTabActive : ''} ${
+                    region.unlocked ? '' : styles.regionTabLocked
+                  }`}
+                  style={{ '--region-accent': region.color } as React.CSSProperties}
+                >
+                  <span aria-hidden="true">{region.icon}</span>
+                  <span className={styles.tabLabel}>{region.name}</span>
+                  {region.completed && (
+                    <span aria-hidden="true" className={styles.tabStar}>
+                      ★
+                    </span>
+                  )}
+                  {!region.unlocked && <Lock size={12} aria-hidden="true" />}
+                </button>
+              );
+            })}
+          </motion.div>
+
+          {/* ── Region summary ───────────────────────────────── */}
+          <motion.section
+            className={`glass-panel ${styles.regionSummary}`}
+            style={{ '--region-accent': activeRegion.color } as React.CSSProperties}
+            aria-label={`${activeRegion.name} summary`}
+            variants={itemVariants}
+          >
+            <div className={styles.summaryRow}>
+              <div className={styles.regionIcon} aria-hidden="true">
+                {activeRegion.icon}
+              </div>
+              <div className={styles.summaryText}>
+                <h2 className={styles.regionName}>{activeRegion.name}</h2>
+                <p className={styles.regionMeta}>
+                  {unlockedLevels} of {activeRegion.levels.length} levels unlocked
                 </p>
               </div>
-              {chestAvailable && (
-                <PrimaryButton variant="gold" size="sm" onClick={handleClaimChest}>
-                  Open
-                </PrimaryButton>
-              )}
+              <div className={styles.summaryStars}>
+                <p className={styles.starCount}>
+                  ★ {activeRegion.starsEarned}/{activeRegion.totalStars}
+                </p>
+                <p className={styles.starState}>
+                  {activeRegion.completed ? 'Completed' : 'In progress'}
+                </p>
+              </div>
             </div>
-          )}
-        </section>
+            <p className={styles.regionDesc}>{activeRegion.description}</p>
 
-        {/* ── Level path ───────────────────────────────────── */}
-        <ul style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: 0, margin: 0 }}>
-          {activeRegion.levels.map((level) => (
-            <LevelNode key={level.id} level={level} region={activeRegion} onPlay={handlePlayLevel} />
-          ))}
-        </ul>
+            <div className={`progress-bar ${styles.summaryTrack}`}>
+              <div
+                className="progress-bar-fill gold"
+                style={{
+                  width: `${Math.min(100, (activeRegion.starsEarned / Math.max(1, activeRegion.totalStars)) * 100)}%`,
+                }}
+              />
+            </div>
 
-        {/* ── Overall progress ─────────────────────────────── */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-            padding: '12px 14px',
-            borderRadius: 16,
-            background: 'rgba(255, 255, 255, 0.045)',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
-          }}
-        >
-          <Trophy size={18} color="var(--color-gold)" aria-hidden="true" />
-          <span style={{ fontSize: 'var(--font-size-sm)', color: 'rgba(245, 240, 232, 0.7)', flex: 1 }}>
-            Total stars across all regions
-          </span>
-          <Star size={15} color="var(--color-gold)" aria-hidden="true" />
-          <span style={{ fontSize: 'var(--font-size-sm)', fontWeight: 800, color: '#f5e7b2' }}>
-            {regions.reduce((sum, region) => sum + region.starsEarned, 0)}/
-            {regions.reduce((sum, region) => sum + region.totalStars, 0)}
-          </span>
-        </div>
+            {/* ── Reward chest ───────────────────────────────── */}
+            {chest && (
+              <div className={`${styles.chest} ${chest.claimed ? styles.chestClaimed : ''}`}>
+                <span className={styles.chestIcon} aria-hidden="true">
+                  {chest.claimed ? '📦' : '🎁'}
+                </span>
+                <div className={styles.chestBody}>
+                  <p className={styles.chestName}>{chest.name}</p>
+                  <p className={styles.chestHint}>
+                    {chest.claimed ? 'Opened' : chest.unlockCondition}
+                  </p>
+                </div>
+                {chestAvailable && (
+                  <PrimaryButton variant="gold" size="sm" onClick={handleClaimChest}>
+                    Open
+                  </PrimaryButton>
+                )}
+              </div>
+            )}
+          </motion.section>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <MapIcon size={16} color="var(--color-gold-light)" aria-hidden="true" />
-          <p style={{ margin: 0, fontSize: 'var(--font-size-xs)', color: 'rgba(245, 240, 232, 0.45)' }}>
-            Completing a level with a high score and fast time earns up to 3 stars.
-          </p>
-        </div>
+          {/* ── Level path ───────────────────────────────────── */}
+          <motion.ul className={styles.levelList} variants={listVariants}>
+            {activeRegion.levels.map((level) => (
+              <LevelNode key={level.id} level={level} onPlay={handlePlayLevel} />
+            ))}
+          </motion.ul>
+
+          {/* ── Overall progress ─────────────────────────────── */}
+          <motion.div className={`glass-panel ${styles.quietRow}`} variants={itemVariants}>
+            <Trophy size={18} color="var(--color-gold)" aria-hidden="true" />
+            <span className={styles.quietLabel}>Total stars across all regions</span>
+            <Star size={15} color="var(--color-gold)" aria-hidden="true" />
+            <span className={styles.quietValue}>
+              {regions.reduce((sum, region) => sum + region.starsEarned, 0)}/
+              {regions.reduce((sum, region) => sum + region.totalStars, 0)}
+            </span>
+          </motion.div>
+
+          <motion.div className={styles.tipRow} variants={itemVariants}>
+            <MapIcon size={16} color="var(--color-gold-light)" aria-hidden="true" />
+            <p className={styles.tipText}>
+              Completing a level with a high score and fast time earns up to 3 stars.
+            </p>
+          </motion.div>
+        </motion.div>
       </div>
     </div>
   );

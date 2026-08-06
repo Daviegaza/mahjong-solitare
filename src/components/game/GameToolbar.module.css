@@ -2,7 +2,7 @@
   position: absolute;
   inset: 0;
   z-index: 80;
-  color: #fff3d0;
+  color: var(--board-text, #fff3d0);
   pointer-events: none;
 }
 
@@ -24,9 +24,9 @@
   align-items: center;
   gap: 10px;
   padding: 7px 9px;
-  border: 1px solid rgba(239,190,95,.45);
+  border: 1px solid var(--board-panel-border, rgba(239,190,95,.45));
   border-radius: 20px;
-  background: linear-gradient(180deg,rgba(4,29,29,.95),rgba(3,18,21,.92));
+  background: linear-gradient(180deg, var(--board-panel-deep, rgba(4,29,29,.95)), var(--board-panel-deep, rgba(3,18,21,.92)));
   box-shadow: 0 15px 38px rgba(0,0,0,.38), inset 0 1px rgba(255,255,255,.07);
   backdrop-filter: blur(20px);
 }
@@ -46,10 +46,14 @@
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  border: 1px solid #e8b95f;
+  border: 1px solid var(--board-accent, #e8b95f);
   border-radius: 13px;
   color: #2c250e;
-  background: linear-gradient(145deg,#ffe7a8,#bd782a);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--board-accent, #e8b95f) 62%, #ffffff),
+    color-mix(in srgb, var(--board-accent, #bd782a) 68%, #4a2c00)
+  );
   box-shadow: 0 7px 17px rgba(0,0,0,.28);
 }
 
@@ -61,7 +65,7 @@
 .progressCopy small,
 .statCard small,
 .missionCopy small {
-  color: rgba(255,244,215,.55);
+  color: var(--board-text-dim, rgba(255,244,215,.55));
   font-size: 8px;
   font-weight: 850;
   letter-spacing: .13em;
@@ -105,9 +109,9 @@
   justify-content: center;
   gap: 9px;
   padding: 6px 11px;
-  border: 1px solid rgba(239,190,95,.24);
+  border: 1px solid var(--board-panel-border-soft, rgba(239,190,95,.24));
   border-radius: 13px;
-  color: #e9bd66;
+  color: var(--board-accent, #e9bd66);
   background: rgba(0,0,0,.18);
 }
 
@@ -119,7 +123,7 @@
 .statCard strong {
   margin-top: 2px;
   overflow: hidden;
-  color: #fff3d2;
+  color: var(--board-text, #fff3d2);
   font-size: 15px;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -131,10 +135,10 @@
   height: 48px;
   display: grid;
   place-items: center;
-  border: 1px solid #e9bd66;
+  border: 1px solid var(--board-accent, #e9bd66);
   border-radius: 14px;
-  color: #ffe6a7;
-  background: linear-gradient(180deg,rgba(22,103,81,.92),rgba(6,59,48,.94));
+  color: var(--board-text, #ffe6a7);
+  background: linear-gradient(180deg, var(--board-panel, rgba(22,103,81,.92)), var(--board-panel-deep, rgba(6,59,48,.94)));
   box-shadow: inset 0 1px rgba(255,255,255,.14);
   transition: transform .18s ease, filter .18s ease;
 }
@@ -151,10 +155,10 @@
   align-items: center;
   gap: 10px;
   padding: 7px 10px;
-  border: 1px solid rgba(239,190,95,.34);
+  border: 1px solid var(--board-panel-border, rgba(239,190,95,.34));
   border-radius: 16px;
-  color: #fff0c6;
-  background: linear-gradient(110deg,rgba(4,58,49,.94),rgba(3,29,31,.94));
+  color: var(--board-text, #fff0c6);
+  background: linear-gradient(110deg, var(--board-panel, rgba(4,58,49,.94)), var(--board-panel-deep, rgba(3,29,31,.94)));
   box-shadow: 0 10px 28px rgba(0,0,0,.32), inset 0 1px rgba(255,255,255,.055);
   backdrop-filter: blur(15px);
   transition: border-color .2s ease, background .2s ease;
@@ -172,7 +176,11 @@
   place-items: center;
   border-radius: 10px;
   color: #352407;
-  background: linear-gradient(145deg,#ffe4a0,#bf7c2b);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--board-accent, #e9bd66) 62%, #ffffff),
+    color-mix(in srgb, var(--board-accent, #bf7c2b) 68%, #4a2c00)
+  );
   box-shadow: 0 6px 14px rgba(0,0,0,.24);
 }
 
@@ -190,7 +198,7 @@
 .missionCopy strong {
   margin-top: 2px;
   overflow: hidden;
-  color: #fff3d2;
+  color: var(--board-text, #fff3d2);
   font: 700 12px/1.2 Georgia,serif;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -239,7 +247,7 @@
 }
 
 .coachHint {
-  color: rgba(255,243,210,.56);
+  color: var(--board-text-dim, rgba(255,243,210,.56));
   font-size: 9px;
   font-weight: 700;
   text-align: right;
@@ -249,7 +257,7 @@
   min-width: 44px;
   display: grid;
   place-items: center;
-  color: #f5cd79;
+  color: var(--board-accent, #f5cd79);
   font-size: 19px;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
@@ -258,7 +266,7 @@
 
 .remainingCount small {
   margin-top: 2px;
-  color: rgba(255,244,214,.5);
+  color: var(--board-text-dim, rgba(255,244,214,.5));
   font-size: 7px;
   letter-spacing: .08em;
   text-transform: uppercase;
@@ -273,9 +281,9 @@
   grid-template-columns: repeat(3,1fr);
   gap: 8px;
   padding: 8px;
-  border: 1px solid rgba(239,190,95,.44);
+  border: 1px solid var(--board-panel-border, rgba(239,190,95,.44));
   border-radius: 21px;
-  background: linear-gradient(180deg,rgba(4,35,32,.94),rgba(3,20,22,.97));
+  background: linear-gradient(180deg, var(--board-panel, rgba(4,35,32,.94)), var(--board-panel-deep, rgba(3,20,22,.97)));
   box-shadow: 0 17px 42px rgba(0,0,0,.46), inset 0 1px rgba(255,255,255,.06);
   backdrop-filter: blur(20px);
   transform: translateX(-50%);
@@ -291,10 +299,14 @@
   justify-content: center;
   gap: 5px;
   padding: 7px 6px;
-  border: 1px solid rgba(239,190,95,.26);
+  border: 1px solid var(--board-panel-border-soft, rgba(239,190,95,.26));
   border-radius: 15px;
-  color: #fff1c8;
-  background: linear-gradient(145deg,rgba(18,109,83,.67),rgba(4,48,42,.72));
+  color: var(--board-text, #fff1c8);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--board-panel, rgba(18,109,83,.8)) 86%, #ffffff),
+    var(--board-panel-deep, rgba(4,48,42,.72))
+  );
   box-shadow: inset 0 1px rgba(255,255,255,.08);
   transition: transform .18s ease, filter .18s ease, border-color .18s ease;
 }
@@ -302,7 +314,7 @@
 .actionButton:hover:not(:disabled) {
   transform: translateY(-2px);
   filter: brightness(1.12);
-  border-color: #ebbf68;
+  border-color: var(--board-accent, #ebbf68);
 }
 
 .actionButton:active:not(:disabled) {
@@ -320,10 +332,14 @@
   height: 36px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(255,224,157,.5);
+  border: 1px solid color-mix(in srgb, var(--board-accent, #ffe09d) 50%, transparent);
   border-radius: 11px;
   color: #3c2a08;
-  background: linear-gradient(145deg,#ffe39f,#bd792d);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--board-accent, #e9bd66) 62%, #ffffff),
+    color-mix(in srgb, var(--board-accent, #bd792d) 68%, #4a2c00)
+  );
   box-shadow: 0 5px 13px rgba(0,0,0,.24);
 }
 
@@ -342,7 +358,7 @@
   display: grid;
   place-items: center;
   padding: 0 5px;
-  border: 2px solid #092723;
+  border: 2px solid var(--board-bg-bottom, #092723);
   border-radius: 50%;
   color: #fff5d8;
   background: #c43d34;
@@ -621,5 +637,104 @@
   .actionButton,
   .pauseButton {
     transition: none;
+  }
+}
+
+/* ─── Time-attack countdown + win streak ─────────────────────
+   The clock counts down when the round has a limit: amber under a
+   minute, red and pulsing under 30 seconds. */
+
+.topBarEnd {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.timeWarn {
+  border-color: rgba(255, 186, 74, .62);
+  color: #ffc76b;
+  background: rgba(120, 68, 6, .34);
+}
+
+.timeWarn strong {
+  color: #ffdda0;
+}
+
+.timeDanger {
+  border-color: rgba(255, 104, 89, .78);
+  color: #ff9d8e;
+  background: rgba(120, 24, 18, .42);
+  box-shadow: 0 0 16px rgba(255, 79, 62, .26);
+}
+
+.timeDanger strong {
+  color: #ffd4cb;
+}
+
+.timePulse {
+  animation: countdownPulse 1s ease-in-out infinite;
+}
+
+@keyframes countdownPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 14px rgba(255, 79, 62, .22);
+  }
+  50% {
+    transform: scale(1.045);
+    box-shadow: 0 0 26px rgba(255, 79, 62, .5);
+  }
+}
+
+.streakBadge {
+  min-width: 44px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 9px;
+  border: 1px solid rgba(255, 160, 56, .72);
+  border-radius: 13px;
+  color: #ffc978;
+  background: linear-gradient(180deg, rgba(126, 52, 8, .92), rgba(74, 26, 5, .94));
+  box-shadow: inset 0 1px rgba(255, 255, 255, .12), 0 0 14px rgba(255, 132, 28, .28);
+  font-size: 14px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  animation: streakFlicker 2.4s ease-in-out infinite;
+}
+
+.streakStatic {
+  animation: none;
+}
+
+@keyframes streakFlicker {
+  0%, 100% { filter: drop-shadow(0 0 3px rgba(255, 145, 41, .5)); }
+  50% { filter: drop-shadow(0 0 9px rgba(255, 176, 66, .95)); }
+}
+
+@media (max-width: 720px) {
+  .streakBadge {
+    min-width: 38px;
+    height: 42px;
+    padding: 0 6px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 460px) {
+  .streakBadge {
+    min-width: 34px;
+    height: 40px;
+    padding: 0 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timePulse,
+  .streakBadge {
+    animation: none;
   }
 }

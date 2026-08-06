@@ -55,6 +55,20 @@ function playTone(
   osc.stop(now + duration + 0.05);
 }
 
+// ─── Musical helpers ────────────────────────────────────────────────────────
+
+/** Root note of the combo ladder (C5). */
+const COMBO_ROOT_HZ = 523.25;
+/** How far each combo step climbs (2 semitones = one whole tone). */
+const COMBO_SEMITONES_PER_STEP = 2;
+/** Ladder rungs before the pitch stops climbing (keeps it musical). */
+const COMBO_LADDER_STEPS = 10;
+
+/** Transposes a frequency by `steps` semitones (equal temperament). */
+function semitone(frequency: number, steps: number): number {
+  return frequency * Math.pow(2, steps / 12);
+}
+
 function playNoise(duration: number, lowpass = 2000): void {
   const ctx = getContext();
   if (!ctx || !masterGain || isMuted) return;
@@ -140,11 +154,45 @@ export const SoundService = {
     playTone(500, 0.08, 'sine', true, 0.05);
   },
 
+  /**
+   * Combo "ladder": every consecutive match in a chain plays a brighter note
+   * than the one before it (Candy Crush style). `level` is the combo count —
+   * step 1 sits on the root note and each further step climbs two semitones,
+   * so the chain audibly rises and snaps back to the root when the combo
+   * resets. Deep chains add a sparkle note on top.
+   */
   playCombo(level: number): void {
-    const baseFreq = 400 + level * 100;
-    for (let i = 0; i < Math.min(level, 5); i++) {
-      playTone(baseFreq + i * 150, 0.1, 'sine', true, i * 0.06);
+    const step = Math.max(0, Math.min(level, COMBO_LADDER_STEPS) - 1);
+    const root = semitone(COMBO_ROOT_HZ, step * COMBO_SEMITONES_PER_STEP);
+
+    playTone(root, 0.13, 'sine', true, 0);
+    // A fifth above lands right after, thickening the higher rungs.
+    playTone(semitone(root, 7), 0.12, 'sine', true, 0.055);
+    if (level >= 4) {
+      playTone(semitone(root, 12), 0.14, 'triangle', true, 0.1);
     }
+    if (level >= 7) {
+      playTone(semitone(root, 19), 0.16, 'sine', true, 0.15);
+    }
+  },
+
+  /** Soft metronome tick for the final seconds of a timed round. */
+  playCountdownTick(urgent = false): void {
+    playTone(urgent ? 1180 : 880, 0.05, 'square', true, 0);
+  },
+
+  /** Short bright "ping" used for cascading coin pops on the win screen. */
+  playCoinPop(index = 0): void {
+    const freq = semitone(1046, Math.min(index, 8) * 2);
+    playTone(freq, 0.09, 'triangle', true, 0);
+    playTone(semitone(freq, 12), 0.07, 'sine', true, 0.04);
+  },
+
+  /** Impact used for the "Board Cleared" stamp landing. */
+  playStamp(): void {
+    playNoise(0.12, 900);
+    playTone(160, 0.18, 'triangle', true, 0);
+    playTone(320, 0.14, 'sine', true, 0.02);
   },
 
   playWin(): void {

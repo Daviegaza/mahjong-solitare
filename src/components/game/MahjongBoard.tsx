@@ -15,6 +15,21 @@ import { getFreeTiles } from '@/engine/availability';
 import { MahjongTile } from '@/components/tiles/MahjongTile';
 import styles from './MahjongBoard.module.css';
 
+/**
+ * One "pair cleared" celebration: the two tiles slide into their shared
+ * midpoint, a flash fires at impact and the points float up from there.
+ * Owned by the page (which knows the score delta); the board only knows
+ * where the tiles are.
+ */
+export interface MatchFx {
+  /** Changes on every match so the animation restarts (used as a React key). */
+  id: number;
+  tile1Id: string;
+  tile2Id: string;
+  /** Points earned, rendered as the floating "+N" popup. */
+  points: number;
+}
+
 export interface MahjongBoardProps {
   tiles: PlacedTile[];
   selectedTileId: string | null;
@@ -30,6 +45,8 @@ export interface MahjongBoardProps {
   reducedMotion?: boolean;
   /** Subtle glow on free tiles (matches the "show available" setting). */
   showAvailableGlow?: boolean;
+  /** Active pair-cleared celebration, or null. */
+  matchFx?: MatchFx | null;
 }
 
 /** Base z-index for tiles; higher layers stack above (matches --z-tile). */
@@ -63,6 +80,8 @@ interface TileItemProps {
   highContrast?: boolean;
   reducedMotion?: boolean;
   showAvailableGlow?: boolean;
+  /** Offset (px) this tile travels toward the pair midpoint, or null. */
+  converge?: { dx: number; dy: number } | null;
 }
 
 /**
@@ -80,16 +99,25 @@ const TileItem = memo(function TileItem({
   highContrast,
   reducedMotion,
   showAvailableGlow,
+  converge,
 }: TileItemProps) {
   const raised = state === 'selected' || state === 'hint-highlight';
   const style: CSSProperties = {
     left: (placed.position.x - minX) * scale,
     top: (placed.position.y - minY) * scale,
-    zIndex: BASE_Z + placed.position.z + (raised ? 1 : 0),
+    // Converging tiles rise above the rest of the board so the flash reads.
+    zIndex: BASE_Z + placed.position.z + (raised ? 1 : 0) + (converge ? 40 : 0),
     pointerEvents: state === 'matched' ? 'none' : undefined,
   };
+  if (converge) {
+    (style as Record<string, unknown>)['--converge-x'] = `${converge.dx}px`;
+    (style as Record<string, unknown>)['--converge-y'] = `${converge.dy}px`;
+  }
   return (
-    <div className={styles.tileSlot} style={style}>
+    <div
+      className={`${styles.tileSlot} ${converge ? styles.converging : ''}`}
+      style={style}
+    >
       <MahjongTile
         tile={placed}
         state={state}
@@ -116,6 +144,7 @@ export function MahjongBoard({
   highContrast = false,
   reducedMotion = false,
   showAvailableGlow = false,
+  matchFx = null,
 }: MahjongBoardProps) {
   const freeTileIds = useMemo(
     () => new Set(getFreeTiles(tiles).map((t) => t.tile.id)),
@@ -163,6 +192,35 @@ export function MahjongBoard({
     [bounds, scale, offsetX, offsetY],
   );
 
+  /**
+   * Geometry for the active match celebration: where each of the two tiles
+   * has to travel and where the flash / points popup lands. Everything is in
+   * slot-origin space (the same space `left`/`top` use), so the deltas stay
+   * correct at any responsive tile size.
+   */
+  const fx = useMemo(() => {
+    if (!matchFx) return null;
+    const first = tiles.find((placed) => placed.tile.id === matchFx.tile1Id);
+    const second = tiles.find((placed) => placed.tile.id === matchFx.tile2Id);
+    if (!first || !second) return null;
+
+    const toSlot = (placed: PlacedTile) => ({
+      x: (placed.position.x - bounds.minX) * scale,
+      y: (placed.position.y - bounds.minY) * scale,
+    });
+    const a = toSlot(first);
+    const b = toSlot(second);
+    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+
+    return {
+      mid,
+      offsets: new Map<string, { dx: number; dy: number }>([
+        [matchFx.tile1Id, { dx: mid.x - a.x, dy: mid.y - a.y }],
+        [matchFx.tile2Id, { dx: mid.x - b.x, dy: mid.y - b.y }],
+      ]),
+    };
+  }, [matchFx, tiles, bounds.minX, bounds.minY, scale]);
+
   return (
     <div className={styles.board} style={containerStyle} role="group" aria-label="Mahjong solitaire board">
       {layers.map(([z, layerTiles]) =>
@@ -179,8 +237,29 @@ export function MahjongBoard({
             highContrast={highContrast}
             reducedMotion={reducedMotion}
             showAvailableGlow={showAvailableGlow}
+            converge={reducedMotion ? null : fx?.offsets.get(placed.tile.id) ?? null}
           />
         )),
+      )}
+
+      {matchFx && fx && (
+        <div
+          key={matchFx.id}
+          className={styles.matchFx}
+          style={
+            {
+              left: fx.mid.x,
+              top: fx.mid.y,
+              '--fx-scale': scale,
+            } as CSSProperties
+          }
+          aria-hidden="true"
+        >
+          {!reducedMotion && <span className={styles.matchFlash} />}
+          <span className={`${styles.matchPoints} ${reducedMotion ? styles.matchPointsStatic : ''}`}>
+            +{matchFx.points.toLocaleString()}
+          </span>
+        </div>
       )}
     </div>
   );

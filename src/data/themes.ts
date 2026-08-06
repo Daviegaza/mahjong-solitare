@@ -16,6 +16,28 @@ import type { Theme, ThemeCategory } from '@/types';
  */
 export const DEFAULT_THEME_ID = 'classic';
 
+/**
+ * Optional board-specific overrides. Every field has a sensible default
+ * derived from the base palette, so most themes only override a couple.
+ */
+interface BoardOverrides {
+  /** Board gradient stops (top → mid → bottom). */
+  top?: string;
+  mid?: string;
+  bottom?: string;
+  /** HUD panel gradient start / end (usually semi-transparent). */
+  panel?: string;
+  panelDeep?: string;
+  /** HUD panel border tint. */
+  panelBorder?: string;
+  /** HUD text color. */
+  text?: string;
+  /** Board accent (chips, highlights). Defaults to the palette gold. */
+  accent?: string;
+  /** Opacity of the painted garden artwork under the gradient (0-1). */
+  artOpacity?: number;
+}
+
 interface ThemePalette {
   bgDark: string;
   surfaceDark: string;
@@ -27,34 +49,67 @@ interface ThemePalette {
   jadeLight: string;
   jadeDark: string;
   gold: string;
-  tileBg: string;
-  tileBgFree: string;
-  tileBorder: string;
-  tileText: string;
+  board?: BoardOverrides;
 }
 
-/** Turns a palette into the CSS custom properties a theme overrides. */
+// ─── Small color helpers (hex in, css color out) ─────────────────────────────
+
+function hexToRgb(hex: string): [number, number, number] {
+  const value = hex.replace('#', '');
+  const full =
+    value.length === 3
+      ? value.split('').map((c) => c + c).join('')
+      : value;
+  const num = Number.parseInt(full, 16);
+  return [(num >> 16) & 0xff, (num >> 8) & 0xff, num & 0xff];
+}
+
+/** hex → rgba() string. Passes non-hex colors through untouched. */
+function rgba(color: string, alpha: number): string {
+  if (!color.startsWith('#')) return color;
+  const [r, g, b] = hexToRgb(color);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+/** Mixes a hex color toward white (amount > 0) or black (amount < 0). */
+function shade(color: string, amount: number): string {
+  if (!color.startsWith('#')) return color;
+  const [r, g, b] = hexToRgb(color);
+  const target = amount >= 0 ? 255 : 0;
+  const t = Math.min(1, Math.abs(amount));
+  const mix = (c: number) => Math.round(c + (target - c) * t);
+  return `rgb(${mix(r)}, ${mix(g)}, ${mix(b)})`;
+}
+
+/**
+ * Turns a palette into the CSS custom properties a theme overrides.
+ *
+ * These are written onto `document.documentElement`, so ONLY board-scoped
+ * `--board-*` variables belong here — the game screen is the sole consumer.
+ * The generic `--color-*` tokens (text/surface/jade/gold) are app-wide
+ * defaults used by light-background pages (onboarding, profile setup, shop
+ * dialogs, etc.); overriding them per-theme previously clobbered those
+ * pages' text contrast whenever a non-default theme was equipped.
+ */
 function themeVars(palette: ThemePalette): Record<string, string> {
+  const board = palette.board ?? {};
+  const boardText = board.text ?? palette.textPrimary;
+  const accent = board.accent ?? palette.gold;
   return {
-    '--color-bg-dark': palette.bgDark,
-    '--color-surface-dark': palette.surfaceDark,
-    '--color-surface': palette.surface,
-    '--color-text-primary': palette.textPrimary,
-    '--color-text-secondary': palette.textSecondary,
-    '--color-text-muted': palette.textMuted,
-    '--color-jade': palette.jade,
-    '--color-jade-light': palette.jadeLight,
-    '--color-jade-dark': palette.jadeDark,
-    '--color-gold': palette.gold,
-    '--tile-bg': palette.tileBg,
-    '--tile-bg-free': palette.tileBgFree,
-    '--tile-border': palette.tileBorder,
-    '--tile-text': palette.tileText,
-    // Table-theme variables consumed by the game board.
-    '--board-bg': palette.bgDark,
-    '--board-accent': palette.gold,
-    '--tile-face': palette.tileBg,
-    '--tile-edge': palette.tileBorder,
+    // Table-theme variables consumed by the game screen. Tile appearance is
+    // owned by the equipped tile set (see data/tiles), not the theme.
+    '--board-bg': board.mid ?? palette.bgDark,
+    '--board-bg-top': board.top ?? shade(palette.bgDark, 0.14),
+    '--board-bg-bottom': board.bottom ?? shade(palette.bgDark, -0.4),
+    '--board-accent': accent,
+    '--board-accent-soft': rgba(accent, 0.18),
+    '--board-panel': board.panel ?? rgba(palette.surfaceDark, 0.93),
+    '--board-panel-deep': board.panelDeep ?? rgba(palette.bgDark, 0.93),
+    '--board-panel-border': board.panelBorder ?? rgba(accent, 0.45),
+    '--board-panel-border-soft': rgba(accent, 0.24),
+    '--board-text': boardText,
+    '--board-text-dim': rgba(boardText, 0.6),
+    '--game-art-opacity': String(board.artOpacity ?? 0.14),
   };
 }
 
@@ -189,83 +244,101 @@ const THEME_META: ThemeMeta[] = [
 ];
 
 const THEME_PALETTES: Record<string, ThemePalette> = {
+  // The default theme reproduces the hand-tuned moonlit-garden game screen
+  // exactly (full-opacity artwork, deep teal-green panels, gold trim).
   classic: {
     bgDark: '#241a15', surfaceDark: '#2f241d', surface: '#3a2c22',
     textPrimary: '#f3e9de', textSecondary: '#c9b8a4', textMuted: '#a08c76',
     jade: '#8d6e63', jadeLight: '#a1887f', jadeDark: '#5d4037', gold: '#c9a84c',
-    tileBg: '#d7ccc8', tileBgFree: '#e0d6d0', tileBorder: '#795548', tileText: '#3e2723',
+    board: {
+      top: '#0a2c30', mid: '#06181c', bottom: '#03110f',
+      panel: 'rgba(4, 58, 49, 0.94)', panelDeep: 'rgba(3, 27, 29, 0.94)',
+      panelBorder: 'rgba(239, 190, 95, 0.45)', text: '#fff0c6',
+      accent: '#e9bd66', artOpacity: 1,
+    },
   },
   'bamboo-garden': {
     bgDark: '#0f2b20', surfaceDark: '#143526', surface: '#1a4030',
     textPrimary: '#eef5f0', textSecondary: '#a9c2b4', textMuted: '#7e9889',
     jade: '#3ca88a', jadeLight: '#4fc298', jadeDark: '#1a5c47', gold: '#d4b96a',
-    tileBg: '#f5f0e8', tileBgFree: '#faf7f0', tileBorder: '#c9b896', tileText: '#2c1810',
+    board: { top: '#1a4a34', artOpacity: 0.5 },
   },
   'cherry-blossom': {
     bgDark: '#241219', surfaceDark: '#331a24', surface: '#3d1f2b',
     textPrimary: '#fbeef2', textSecondary: '#dfc0cb', textMuted: '#b896a4',
     jade: '#d4719b', jadeLight: '#e08db0', jadeDark: '#9c4a6f', gold: '#d9a25f',
-    tileBg: '#fbeef2', tileBgFree: '#fff6f8', tileBorder: '#e5bccb', tileText: '#4a2433',
+    board: { top: '#4a2334', accent: '#e79bb8', artOpacity: 0.12 },
   },
   'ocean-calm': {
     bgDark: '#0c1f33', surfaceDark: '#12283f', surface: '#16304c',
     textPrimary: '#e3eef7', textSecondary: '#a9c2d6', textMuted: '#7e99ae',
     jade: '#2f9e9e', jadeLight: '#45b8b8', jadeDark: '#1c6f6f', gold: '#d4b96a',
-    tileBg: '#e6f2f7', tileBgFree: '#f0f8fb', tileBorder: '#a8c8dd', tileText: '#14324a',
+    board: { top: '#14395c', accent: '#5fc4c4', artOpacity: 0.12 },
   },
   'neon-city': {
     bgDark: '#0d0520', surfaceDark: '#160a33', surface: '#1d0e42',
     textPrimary: '#f0e9ff', textSecondary: '#b9a8e8', textMuted: '#8f7cc2',
     jade: '#00e5ff', jadeLight: '#5cf0ff', jadeDark: '#009db3', gold: '#ffb300',
-    tileBg: '#241349', tileBgFree: '#2b1754', tileBorder: '#5b2a86', tileText: '#d6f6ff',
+    board: {
+      top: '#2b1055', panelBorder: 'rgba(0, 229, 255, 0.4)',
+      accent: '#ff3fd8', artOpacity: 0.08,
+    },
   },
   'snow-pavilion': {
     bgDark: '#141c26', surfaceDark: '#1c2735', surface: '#22303f',
     textPrimary: '#e9f1f8', textSecondary: '#b3c4d5', textMuted: '#8799ab',
     jade: '#6f9ec7', jadeLight: '#8db4d6', jadeDark: '#4a7398', gold: '#d0b066',
-    tileBg: '#eef4fa', tileBgFree: '#f7fbfe', tileBorder: '#c3d5e8', tileText: '#22303f',
+    board: { top: '#31445c', accent: '#a8c8e8', artOpacity: 0.14 },
   },
   'mountain-temple': {
     bgDark: '#1d1a14', surfaceDark: '#292418', surface: '#332d1f',
     textPrimary: '#ece6d8', textSecondary: '#c0b8a4', textMuted: '#958d78',
     jade: '#7a8f6f', jadeLight: '#93a887', jadeDark: '#55684c', gold: '#c2a86b',
-    tileBg: '#e8e2d2', tileBgFree: '#f0ebdd', tileBorder: '#b9ae8d', tileText: '#2c2a24',
+    board: { top: '#3c382a', artOpacity: 0.2 },
   },
   'royal-palace': {
     bgDark: '#2b0f14', surfaceDark: '#3a1620', surface: '#451c28',
     textPrimary: '#f7ece2', textSecondary: '#d3b8a6', textMuted: '#a88a78',
     jade: '#b8912f', jadeLight: '#c9a63f', jadeDark: '#7a5319', gold: '#d4af37',
-    tileBg: '#f5ead6', tileBgFree: '#faf2e4', tileBorder: '#b9a276', tileText: '#3a2018',
+    board: { top: '#571d26', panelBorder: 'rgba(212, 175, 55, 0.55)', artOpacity: 0.1 },
   },
   'sunset-courtyard': {
     bgDark: '#2b1408', surfaceDark: '#3d1f0f', surface: '#482613',
     textPrimary: '#f8ece0', textSecondary: '#d8b49a', textMuted: '#ad8870',
     jade: '#cc7a3f', jadeLight: '#e0914f', jadeDark: '#8f4f22', gold: '#e8a24c',
-    tileBg: '#fbead8', tileBgFree: '#fdf3e6', tileBorder: '#e0c09a', tileText: '#4a2c18',
+    board: { top: '#6b3413', artOpacity: 0.12 },
   },
   galaxy: {
     bgDark: '#070b1d', surfaceDark: '#0e1430', surface: '#131a3d',
     textPrimary: '#eae4ff', textSecondary: '#b4a9e8', textMuted: '#8a7fc2',
     jade: '#8b5cf6', jadeLight: '#a78bfa', jadeDark: '#5b3bc4', gold: '#f59e0b',
-    tileBg: '#141a3d', tileBgFree: '#191f47', tileBorder: '#3b2f7a', tileText: '#e6e0ff',
+    board: {
+      top: '#161c4a', panelBorder: 'rgba(139, 92, 246, 0.45)',
+      accent: '#a78bfa', artOpacity: 0.08,
+    },
   },
   'midnight-gold': {
     bgDark: '#0e0c16', surfaceDark: '#191526', surface: '#201a2e',
     textPrimary: '#f2ecdc', textSecondary: '#c6b98e', textMuted: '#9c9069',
     jade: '#c9a84c', jadeLight: '#e0c878', jadeDark: '#8a6f2a', gold: '#e0c878',
-    tileBg: '#241d33', tileBgFree: '#2a2240', tileBorder: '#6b5a2e', tileText: '#f0e6c8',
+    board: { top: '#241d33', panelBorder: 'rgba(224, 200, 120, 0.5)', artOpacity: 0.1 },
   },
   'minimal-light': {
     bgDark: '#eceae4', surfaceDark: '#e2dfd6', surface: '#f7f6f2',
     textPrimary: '#20202a', textSecondary: '#5c5c68', textMuted: '#8b8b96',
     jade: '#2d8a6e', jadeLight: '#3ca88a', jadeDark: '#1a5c47', gold: '#b8963c',
-    tileBg: '#f7f6f2', tileBgFree: '#fdfdfb', tileBorder: '#d8d5cc', tileText: '#26262c',
+    board: {
+      top: '#f7f6f2', bottom: '#d8d5cc',
+      panel: 'rgba(255, 255, 255, 0.9)', panelDeep: 'rgba(236, 234, 228, 0.92)',
+      panelBorder: 'rgba(140, 130, 100, 0.4)', text: '#26262c',
+      accent: '#b8963c', artOpacity: 0.06,
+    },
   },
   'dark-jade': {
     bgDark: '#081a13', surfaceDark: '#0e261c', surface: '#122c21',
     textPrimary: '#dcefe4', textSecondary: '#a3c4b2', textMuted: '#78998a',
     jade: '#1f8a5f', jadeLight: '#2fa872', jadeDark: '#14563c', gold: '#c9a84c',
-    tileBg: '#102c20', tileBgFree: '#143626', tileBorder: '#245c42', tileText: '#cfe8da',
+    board: { top: '#123626', artOpacity: 0.4 },
   },
 };
 

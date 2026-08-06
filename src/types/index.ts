@@ -155,6 +155,12 @@ export interface GameConfig {
   timedScore: boolean;
   useTimer: boolean;
   bonusObjectives: ChallengeObjective[];
+  /**
+   * Consecutive-win streak the round was started with. Drives the "Butler's
+   * Gift" starting boosters (see `getStreakBonuses`) and the HUD flame badge.
+   * `shufflesAllowed` / `hintsAllowed` already include the streak bonus.
+   */
+  winStreak?: number;
 }
 
 // ─── Hint Types ───────────────────────────────────────────
@@ -281,6 +287,47 @@ export type ThemeCategory =
   | 'cultural'
   | 'fantasy';
 
+/** Broad look category for a tile set (used for preview flourishes). */
+export type TileFaceStyle = 'classic' | 'dark' | 'neon' | 'crystal' | 'pattern' | 'minimal';
+
+/**
+ * The visual identity of a tile set. Every value maps 1:1 onto a
+ * `--tile-*` CSS custom property written to the document root when the
+ * set is equipped (see `applyTileSetCss`), so the whole look is pure CSS.
+ */
+export interface TileSetStyle {
+  faceStyle: TileFaceStyle;
+  /** Face gradient stops: [top, mid, bottom]. */
+  faceGradient: [string, string, string];
+  borderColor: string;
+  borderSelectedColor: string;
+  /** Hard 3D edge on the right/bottom of the tile. */
+  edgeColor: string;
+  /** Darker edge used while the tile is blocked. */
+  edgeDarkColor: string;
+  /** Base engraving/ink color. */
+  textColor: string;
+  /** Accent used for selected/hint tinting. */
+  accentColor: string;
+  /** Glow color for selected/hint halos (defaults to accentColor). */
+  glowColor?: string;
+  /** Primary symbol color (defaults to textColor). */
+  symbolPrimary?: string;
+  /** Suit symbol colors — dark sets lighten these for legibility. */
+  symbolRed: string;
+  symbolGreen: string;
+  symbolBlue: string;
+  /** Muted marks: wind letters, bonus numbers, copy index. */
+  symbolMuted: string;
+  /**
+   * Text-shadow color behind symbols ('currentcolor' makes each symbol
+   * glow in its own hue — used by the neon set). Defaults to none.
+   */
+  symbolGlow?: string;
+  /** Top sheen highlight across the face (defaults to a soft white). */
+  sheen?: string;
+}
+
 export interface TileSet {
   id: string;
   name: string;
@@ -292,6 +339,7 @@ export interface TileSet {
   equipped: boolean;
   largePrint: boolean;
   highContrast: boolean;
+  style: TileSetStyle;
 }
 
 // ─── Player Types ─────────────────────────────────────────
@@ -308,8 +356,12 @@ export interface PlayerProfile {
   hintTokens: number;
   shuffleTokens: number;
   stars: number;
+  /** Daily login / daily-challenge streak (see useRewardStore). */
   currentStreak: number;
   bestStreak: number;
+  /** Consecutive game WINS — a distinct streak from the daily login one above. */
+  winStreak: number;
+  bestWinStreak: number;
   boardsPlayed: number;
   boardsCleared: number;
   totalPairsMatched: number;

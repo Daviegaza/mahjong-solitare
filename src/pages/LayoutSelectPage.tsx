@@ -2,13 +2,14 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
-import { IconButton, LayoutCard, useToast } from '@/components/common';
+import { EmptyState, IconButton, LayoutCard, useToast } from '@/components/common';
 import { layouts } from '@/data/layouts/index';
 import { useGameStore } from '@/stores/useGameStore';
 import { usePlayerStore } from '@/stores/playerStore';
 import { useProgressStore } from '@/stores/useProgressStore';
 import { buildGameConfig } from '@/utils/gameConfig';
 import type { GameMode, LayoutDefinition, LayoutDifficulty, MatchHistory } from '@/types';
+import styles from './LayoutSelectPage.module.css';
 
 // ─── Filter tabs & sorting ───────────────────────────────────────────────────
 
@@ -50,6 +51,23 @@ const MODE_LABEL: Record<GameMode, string> = {
   'limited-shuffle': 'Limited Shuffle',
   memory: 'Memory',
   adventure: 'Adventure',
+};
+
+/** Empty-state copy per filter tab. */
+const EMPTY_COPY: Partial<Record<FilterKey, { title: string; description: string }>> = {
+  completed: {
+    title: 'No cleared boards yet',
+    description: 'Finish a layout and it will show up here with your best time and score.',
+  },
+  new: {
+    title: 'Every layout has been played',
+    description: 'Great job — there is nothing new left to discover in this list.',
+  },
+};
+
+const EMPTY_FALLBACK = {
+  title: 'Nothing in this category',
+  description: 'No layouts in this category yet. Try another filter.',
 };
 
 const listVariants = {
@@ -182,6 +200,7 @@ export const LayoutSelectPage: React.FC = () => {
 
   const level = player?.level ?? 1;
   const totalLocked = allLayouts.filter((layout) => level < layout.unlockLevel).length;
+  const emptyCopy = EMPTY_COPY[filter] ?? EMPTY_FALLBACK;
 
   const handleSelect = (layout: LayoutDefinition) => {
     if (level < layout.unlockLevel) {
@@ -196,31 +215,18 @@ export const LayoutSelectPage: React.FC = () => {
   if (!player) return null;
 
   return (
-    <div
-      className="page-container"
-      style={{ background: 'linear-gradient(180deg, #16352a 0%, #1a2a3e 55%, #141428 100%)' }}
-    >
-      <div
-        className="page-content"
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 16,
-          color: 'var(--color-text-inverse)',
-        }}
-      >
-        <header style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+    <div className={`page-container ${styles.page}`}>
+      <div className={`page-content ${styles.content}`}>
+        <header className={styles.header}>
           <IconButton
             icon={<ArrowLeft size={20} />}
             label="Go back"
             variant="ghost"
             onClick={() => navigate('/modes')}
           />
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <h1 style={{ margin: 0, fontSize: 'var(--font-size-2xl)', fontWeight: 800, color: '#f5f0e8' }}>
-              Select a Layout
-            </h1>
-            <p style={{ margin: '2px 0 0', fontSize: 'var(--font-size-sm)', color: 'rgba(245, 240, 232, 0.55)' }}>
+          <div className={styles.headerCopy}>
+            <h1 className="page-title">Select a Layout</h1>
+            <p className="page-subtitle">
               {MODE_LABEL[mode]} · {allLayouts.length} boards · {totalLocked > 0 ? `${totalLocked} locked` : 'all unlocked'}
             </p>
           </div>
@@ -237,19 +243,7 @@ export const LayoutSelectPage: React.FC = () => {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setFilter(tab.key)}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  padding: '8px 14px',
-                  borderRadius: 'var(--radius-full)',
-                  fontSize: 'var(--font-size-sm)',
-                  fontWeight: 700,
-                  color: active ? '#f5e7b2' : 'rgba(245, 240, 232, 0.65)',
-                  background: active ? 'rgba(201, 168, 76, 0.18)' : 'rgba(255, 255, 255, 0.06)',
-                  border: `1px solid ${active ? 'rgba(201, 168, 76, 0.5)' : 'rgba(255, 255, 255, 0.08)'}`,
-                  transition: 'all var(--transition-fast)',
-                }}
+                className={`press-scale ${styles.pill} ${active ? styles.active : ''}`}
               >
                 <span aria-hidden="true">{tab.icon}</span>
                 {tab.label}
@@ -259,23 +253,8 @@ export const LayoutSelectPage: React.FC = () => {
         </div>
 
         {/* ── Sort options ─────────────────────────────────── */}
-        <div
-          style={{ display: 'flex', alignItems: 'center', gap: 8 }}
-          role="group"
-          aria-label="Sort layouts"
-        >
-          <span
-            style={{
-              fontSize: 'var(--font-size-xs)',
-              fontWeight: 700,
-              letterSpacing: 1,
-              textTransform: 'uppercase',
-              color: 'rgba(245, 240, 232, 0.5)',
-              marginRight: 4,
-            }}
-          >
-            Sort
-          </span>
+        <div className={styles.sortRow} role="group" aria-label="Sort layouts">
+          <span className={styles.sortLabel}>Sort</span>
           {SORTS.map((option) => {
             const active = option.key === sort;
             return (
@@ -284,16 +263,7 @@ export const LayoutSelectPage: React.FC = () => {
                 type="button"
                 onClick={() => setSort(option.key)}
                 aria-pressed={active}
-                style={{
-                  padding: '6px 12px',
-                  borderRadius: 'var(--radius-full)',
-                  fontSize: 'var(--font-size-xs)',
-                  fontWeight: 700,
-                  color: active ? '#f5e7b2' : 'rgba(245, 240, 232, 0.6)',
-                  background: active ? 'rgba(201, 168, 76, 0.18)' : 'rgba(255, 255, 255, 0.06)',
-                  border: `1px solid ${active ? 'rgba(201, 168, 76, 0.5)' : 'rgba(255, 255, 255, 0.08)'}`,
-                  transition: 'all var(--transition-fast)',
-                }}
+                className={`press-scale ${styles.pill} ${styles.sortPill} ${active ? styles.active : ''}`}
               >
                 {option.label}
               </button>
@@ -306,7 +276,7 @@ export const LayoutSelectPage: React.FC = () => {
           variants={listVariants}
           initial="hidden"
           animate="show"
-          style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
+          className={styles.list}
         >
           {visibleLayouts.map((layout) => {
             const progress = computeProgress(layout, matchHistory);
@@ -328,32 +298,14 @@ export const LayoutSelectPage: React.FC = () => {
         </motion.div>
 
         {visibleLayouts.length === 0 && (
-          <p style={{ textAlign: 'center', color: 'rgba(245, 240, 232, 0.5)', padding: '24px 0' }}>
-            {filter === 'completed'
-              ? 'No cleared boards yet — finish a layout to see it here.'
-              : filter === 'new'
-                ? 'Every layout has been played — great job!'
-                : 'No layouts in this category yet.'}
-          </p>
+          <div className={styles.emptyWrap}>
+            <EmptyState icon="🀄" title={emptyCopy.title} description={emptyCopy.description} />
+          </div>
         )}
 
         {/* ── Difficulty legend ────────────────────────────── */}
-        <div
-          style={{
-            padding: '12px 14px',
-            borderRadius: 16,
-            background: 'rgba(255, 255, 255, 0.045)',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: 8,
-            fontSize: 'var(--font-size-xs)',
-            color: 'rgba(245, 240, 232, 0.6)',
-          }}
-        >
-          <span style={{ width: '100%', fontWeight: 700, color: 'rgba(245, 240, 232, 0.8)' }}>
-            Difficulty &amp; rewards
-          </span>
+        <div className={`glass-panel ${styles.legend}`}>
+          <span className={styles.legendTitle}>Difficulty &amp; rewards</span>
           <span className="badge badge-jade">Beginner · 1×</span>
           <span className="badge badge-jade">Easy · 1.2×</span>
           <span className="badge badge-gold">Medium · 1.5×</span>

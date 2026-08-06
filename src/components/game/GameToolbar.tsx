@@ -2,6 +2,7 @@ import React from 'react';
 import {
   Flame,
   Flower2,
+  Hourglass,
   Lightbulb,
   Pause,
   Shuffle,
@@ -30,6 +31,12 @@ interface GameToolbarProps {
   bloomFilled: number;
   finalStretch: boolean;
   showCoach: boolean;
+  /** Round time limit (ms). When > 0 the clock counts DOWN instead of up. */
+  timeLimitMs?: number;
+  /** Consecutive-win streak; >= 1 lights the flame badge. */
+  winStreak?: number;
+  /** Static presentation for the reduced-motion preference. */
+  reducedMotion?: boolean;
   onPause: () => void;
   onHint: () => void;
   onShuffle: () => void;
@@ -52,6 +59,9 @@ export const GameToolbar: React.FC<GameToolbarProps> = ({
   bloomFilled,
   finalStretch,
   showCoach,
+  timeLimitMs = 0,
+  winStreak = 0,
+  reducedMotion = false,
   onPause,
   onHint,
   onShuffle,
@@ -60,6 +70,26 @@ export const GameToolbar: React.FC<GameToolbarProps> = ({
   const hintDisplay = hintsRemaining >= 999 ? '\u221e' : String(Math.max(hintsRemaining, 0));
   const shuffleDisplay = shufflesRemaining >= 999 ? '\u221e' : String(Math.max(shufflesRemaining, 0));
   const clearedPercent = Math.round(((totalPairs - pairsRemaining) / Math.max(totalPairs, 1)) * 100);
+
+  // \u2500\u2500\u2500 Clock: counts down in timed modes, up otherwise \u2500\u2500\u2500\u2500\u2500
+  const countsDown = timeLimitMs > 0;
+  const remainingMs = countsDown ? Math.max(0, timeLimitMs - elapsedMs) : 0;
+  const remainingSeconds = Math.ceil(remainingMs / 1000);
+  const timeUrgency = !countsDown
+    ? ''
+    : remainingSeconds <= 30
+      ? 'danger'
+      : remainingSeconds <= 60
+        ? 'warn'
+        : '';
+  const timeClass = [
+    styles.statCard,
+    timeUrgency === 'warn' ? styles.timeWarn : '',
+    timeUrgency === 'danger' ? styles.timeDanger : '',
+    timeUrgency === 'danger' && !reducedMotion ? styles.timePulse : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
   const multiplierLabel = Number.isInteger(comboMultiplier)
     ? comboMultiplier.toFixed(0)
     : comboMultiplier.toFixed(1);
@@ -84,15 +114,34 @@ export const GameToolbar: React.FC<GameToolbarProps> = ({
               <Trophy size={16} />
               <span><small>Score</small><strong>{score.toLocaleString()}</strong></span>
             </div>
-            <div className={styles.statCard}>
-              <Timer size={16} />
-              <span><small>Time</small><strong>{formatTime(elapsedMs)}</strong></span>
+            <div
+              className={timeClass}
+              role={countsDown ? 'timer' : undefined}
+              aria-live={timeUrgency === 'danger' ? 'assertive' : 'off'}
+            >
+              {countsDown ? <Hourglass size={16} /> : <Timer size={16} />}
+              <span>
+                <small>{countsDown ? 'Time left' : 'Time'}</small>
+                <strong>{formatTime(countsDown ? remainingMs : elapsedMs)}</strong>
+              </span>
             </div>
           </div>
 
-          <button className={styles.pauseButton} onClick={onPause} aria-label="Pause game">
-            <Pause size={22} fill="currentColor" />
-          </button>
+          <div className={styles.topBarEnd}>
+            {winStreak > 0 && (
+              <span
+                className={`${styles.streakBadge} ${reducedMotion ? styles.streakStatic : ''}`}
+                title={`${winStreak} win streak`}
+                aria-label={`Win streak: ${winStreak}`}
+              >
+                <Flame size={14} fill="currentColor" aria-hidden="true" />
+                {winStreak}
+              </span>
+            )}
+            <button className={styles.pauseButton} onClick={onPause} aria-label="Pause game">
+              <Pause size={22} fill="currentColor" />
+            </button>
+          </div>
         </div>
 
         <div

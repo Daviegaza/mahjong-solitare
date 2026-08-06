@@ -156,6 +156,7 @@ export const SettingsPage: React.FC = () => {
         showBack
         backTo="/profile"
         rightAction={<span aria-hidden="true" />}
+        dark
       />
 
       <div className={styles.content}>

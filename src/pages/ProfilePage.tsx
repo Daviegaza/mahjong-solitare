@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, BarChart3, ChevronRight, Settings, Share2, Trophy } from 'lucide-react';
-import { CurrencyBadge, IconButton, LevelProgress, PrimaryButton, useToast } from '@/components/common';
+import { CurrencyBadge, EmptyState, IconButton, LevelProgress, PrimaryButton, useToast } from '@/components/common';
 import { usePlayerStore } from '@/stores/playerStore';
+import { useProgressStore } from '@/stores/useProgressStore';
 import { defaultAvatars, defaultCountries } from '@/data/mock/player';
-import { MODE_LABELS, mockMatchHistory } from '@/data/mock/statistics';
+import { MODE_LABELS } from '@/data/mock/statistics';
 import { getThemeById } from '@/data/themes';
 import { getTileSetById } from '@/data/tiles';
 import { getLayoutMeta } from '@/data/layouts';
@@ -58,6 +59,7 @@ export const ProfilePage: React.FC = () => {
   const navigate = useNavigate();
   const toast = useToast();
   const player = usePlayerStore((state) => state.player);
+  const matchHistory = useProgressStore((state) => state.matchHistory);
 
   const [showAllHistory, setShowAllHistory] = useState(false);
 
@@ -66,9 +68,10 @@ export const ProfilePage: React.FC = () => {
     if (!player) navigate('/profile-setup', { replace: true });
   }, [player, navigate]);
 
+  // The store keeps the history newest-first; sort defensively by date.
   const sortedHistory = useMemo(
-    () => [...mockMatchHistory].sort((a, b) => b.date.localeCompare(a.date)),
-    [],
+    () => [...matchHistory].sort((a, b) => b.date.localeCompare(a.date)),
+    [matchHistory],
   );
   const visibleHistory = showAllHistory ? sortedHistory : sortedHistory.slice(0, 5);
 
@@ -106,8 +109,8 @@ export const ProfilePage: React.FC = () => {
     { label: 'Best Time', value: player.bestTime !== null ? formatTime(player.bestTime) : '—' },
     { label: 'Highest Score', value: formatNumber(player.highestScore) },
     { label: 'Highest Combo', value: `${player.highestCombo}x` },
-    { label: 'Current Streak', value: formatNumber(player.currentStreak) },
-    { label: 'Best Streak', value: formatNumber(player.bestStreak) },
+    { label: 'Win Streak', value: formatNumber(player.winStreak) },
+    { label: 'Best Win Streak', value: formatNumber(player.bestWinStreak) },
     {
       label: 'Favorite Layout',
       value: player.favoriteLayout ? getLayoutMeta(player.favoriteLayout).name : '—',
@@ -240,8 +243,16 @@ export const ProfilePage: React.FC = () => {
         <section aria-label="Recent games">
           <SectionTitle>Recent Games</SectionTitle>
           <div className={styles.recentCard}>
-            {visibleHistory.map((game) => (
-              <div key={game.date} className={styles.recentRow}>
+            {sortedHistory.length === 0 && (
+              <EmptyState
+                icon="🀄"
+                title="No games yet"
+                description="Your finished games will appear here. Time to match your first pair!"
+                action={{ label: 'Play Now', onClick: () => navigate('/lobby') }}
+              />
+            )}
+            {visibleHistory.map((game, index) => (
+              <div key={`${game.date}-${index}`} className={styles.recentRow}>
                 <span className={styles.recentDate}>{shortDateKey(game.date)}</span>
                 <span className={styles.modeChip}>{MODE_LABELS[game.mode]}</span>
                 <span className={styles.recentLayout}>{game.layoutName}</span>
@@ -256,19 +267,21 @@ export const ProfilePage: React.FC = () => {
                 </span>
               </div>
             ))}
-            <button
-              type="button"
-              className={styles.seeAllButton}
-              onClick={() => setShowAllHistory((value) => !value)}
-              aria-expanded={showAllHistory}
-            >
-              {showAllHistory ? 'Show less' : `See full match history (${sortedHistory.length})`}
-              <ChevronRight
-                size={16}
-                className={showAllHistory ? styles.chevronUp : undefined}
-                aria-hidden="true"
-              />
-            </button>
+            {sortedHistory.length > 5 && (
+              <button
+                type="button"
+                className={styles.seeAllButton}
+                onClick={() => setShowAllHistory((value) => !value)}
+                aria-expanded={showAllHistory}
+              >
+                {showAllHistory ? 'Show less' : `See full match history (${sortedHistory.length})`}
+                <ChevronRight
+                  size={16}
+                  className={showAllHistory ? styles.chevronUp : undefined}
+                  aria-hidden="true"
+                />
+              </button>
+            )}
           </div>
         </section>
 

@@ -1,0 +1,273 @@
+.page {
+  background: var(--gradient-page-dark);
+  color: var(--color-text-inverse);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.headerCopy {
+  flex: 1;
+  min-width: 0;
+}
+
+.backButton {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--color-ivory);
+}
+
+.backButton:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* Claimable counter pill in the header. */
+.counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  padding: 7px 14px;
+  border-radius: var(--radius-full);
+  background: rgba(201, 168, 76, 0.16);
+  border: 1px solid rgba(201, 168, 76, 0.4);
+  color: var(--color-gold-light);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+  box-shadow: 0 0 14px rgba(201, 168, 76, 0.2);
+}
+
+/* ─── Category tabs ─────────────────────────────────────── */
+.tabs {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.tab {
+  position: relative;
+  flex: 1;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+  color: rgba(245, 240, 232, 0.6);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.tab:hover {
+  color: var(--color-ivory);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.tabActive,
+.tabActive:hover {
+  background: linear-gradient(135deg, var(--color-jade), var(--color-jade-dark));
+  border-color: var(--color-jade-light);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(45, 138, 110, 0.32);
+}
+
+/* Dot marking a tab that has rewards waiting. */
+.tabDot {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-gold-light);
+  box-shadow: 0 0 8px rgba(224, 200, 120, 0.8);
+}
+
+/* ─── Mission cards ─────────────────────────────────────── */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.card {
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
+}
+
+/* Reward ready to collect — gold border + halo. */
+.cardClaimable {
+  border-color: var(--glass-border-gold);
+  background: linear-gradient(180deg, rgba(201, 168, 76, 0.16), rgba(201, 168, 76, 0.05));
+  box-shadow: 0 0 22px rgba(201, 168, 76, 0.22), var(--glass-shadow);
+}
+
+/* Already collected — settled back, jade accent. */
+.cardClaimed {
+  opacity: 0.72;
+  border-color: rgba(60, 168, 138, 0.28);
+}
+
+.cardClaimed .missionIcon {
+  filter: grayscale(0.35);
+}
+
+/* Still in progress — plain glass. */
+.cardActive {
+  border-color: var(--glass-border);
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.missionIcon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-lg);
+  font-size: 1.5rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.cardClaimable .missionIcon {
+  background: linear-gradient(145deg, rgba(224, 200, 120, 0.4), rgba(201, 168, 76, 0.22));
+  border-color: rgba(201, 168, 76, 0.5);
+  box-shadow: 0 4px 14px rgba(201, 168, 76, 0.25);
+}
+
+.cardCopy {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: #ffffff;
+}
+
+.description {
+  margin-top: 2px;
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+  color: rgba(245, 240, 232, 0.55);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  max-width: 45%;
+}
+
+.chip {
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  line-height: 1.5;
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+  color: var(--chip-color);
+  background: color-mix(in srgb, var(--chip-color), transparent 84%);
+  border: 1px solid color-mix(in srgb, var(--chip-color), transparent 62%);
+}
+
+.chipCoins { --chip-color: var(--color-gold-light); }
+.chipGems { --chip-color: #c58fdd; }
+.chipHints { --chip-color: #6fc3f5; }
+.chipShuffles { --chip-color: #f0a35c; }
+.chipXp { --chip-color: #ffe1a0; }
+
+.progress {
+  height: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  min-height: 36px;
+}
+
+.count {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: rgba(245, 240, 232, 0.5);
+}
+
+.countDone {
+  color: var(--color-gold-light);
+  font-weight: var(--font-weight-bold);
+}
+
+.claimButton {
+  box-shadow: 0 3px 12px rgba(201, 168, 76, 0.35), 0 0 16px rgba(201, 168, 76, 0.25);
+  animation: claimGlow 2.4s ease-in-out infinite;
+}
+
+@keyframes claimGlow {
+  0%, 100% { box-shadow: 0 3px 12px rgba(201, 168, 76, 0.3), 0 0 12px rgba(201, 168, 76, 0.18); }
+  50% { box-shadow: 0 3px 14px rgba(201, 168, 76, 0.45), 0 0 22px rgba(201, 168, 76, 0.38); }
+}
+
+.claimedChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-jade-light);
+  background: rgba(45, 138, 110, 0.18);
+  border: 1px solid rgba(60, 168, 138, 0.4);
+}
+
+.lockedChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: rgba(245, 240, 232, 0.42);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* EmptyState is authored for light surfaces — retint it for this dark page. */
+.emptyWrap {
+  --color-text-primary: var(--color-ivory);
+  --color-text-muted: rgba(245, 240, 232, 0.55);
+}

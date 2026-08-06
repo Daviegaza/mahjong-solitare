@@ -75,6 +75,30 @@ export function useSound() {
     [guard],
   );
 
+  /** Metronome tick for the final seconds of a timed round. */
+  const playCountdownTick = useCallback(
+    (urgent = false) => {
+      if (!guard()) return;
+      SoundService.playCountdownTick(urgent);
+    },
+    [guard],
+  );
+
+  /** Rising "ping" for the cascading coin payout on the win screen. */
+  const playCoinPop = useCallback(
+    (index = 0) => {
+      if (!guard()) return;
+      SoundService.playCoinPop(index);
+    },
+    [guard],
+  );
+
+  /** Impact for the "BOARD CLEARED!" stamp landing. */
+  const playStamp = useCallback(() => {
+    if (!guard()) return;
+    SoundService.playStamp();
+  }, [guard]);
+
   const playWin = useCallback(() => {
     if (!guard()) return;
     SoundService.playWin();
@@ -106,6 +130,9 @@ export function useSound() {
     playShuffle,
     playUndo,
     playCombo,
+    playCountdownTick,
+    playCoinPop,
+    playStamp,
     playWin,
     playButtonTap,
     playReward,

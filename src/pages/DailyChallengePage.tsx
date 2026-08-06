@@ -10,6 +10,7 @@ import { getDailyChallengeLeaderboard } from '@/data/mock/leaderboards';
 import { defaultAvatars } from '@/data/mock/player';
 import { formatTime } from '@/utils';
 import type { ChallengeObjective, LeaderboardEntry } from '@/types';
+import styles from './DailyChallengePage.module.css';
 
 /** Emoji lookup for the mock leaderboard avatar ids. */
 const AVATAR_EMOJI: Record<string, string> = Object.fromEntries(
@@ -66,47 +67,16 @@ function MonthlyCalendarSection({
 
   return (
     <motion.section variants={itemVariants} aria-label="Monthly calendar">
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10 }}>
-        <CalendarDays size={15} color="var(--color-gold-light)" aria-hidden="true" />
-        <p
-          style={{
-            margin: 0,
-            flex: 1,
-            fontSize: 'var(--font-size-xs)',
-            fontWeight: 700,
-            letterSpacing: 2,
-            textTransform: 'uppercase',
-            color: 'var(--color-gold-light)',
-          }}
-        >
-          {monthLabel}
-        </p>
-        <span style={{ fontSize: 'var(--font-size-xs)', color: 'rgba(245, 240, 232, 0.5)' }}>
+      <div className={styles.sectionHead}>
+        <CalendarDays size={15} className={styles.sectionIcon} aria-hidden="true" />
+        <p className="section-title">{monthLabel}</p>
+        <span className={styles.sectionAside}>
           {completedCount}/{days.length} completed
         </span>
       </div>
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(7, 1fr)',
-          gap: 4,
-          background: 'rgba(255, 255, 255, 0.04)',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
-          borderRadius: 14,
-          padding: 8,
-        }}
-      >
+      <div className={`glass-panel ${styles.monthGrid}`}>
         {WEEKDAY_LABELS.map((label, index) => (
-          <span
-            key={`${label}-${index}`}
-            style={{
-              textAlign: 'center',
-              fontSize: 10,
-              fontWeight: 700,
-              color: 'rgba(245, 240, 232, 0.4)',
-              paddingBottom: 4,
-            }}
-          >
+          <span key={`${label}-${index}`} className={styles.weekday}>
             {label}
           </span>
         ))}
@@ -117,32 +87,13 @@ function MonthlyCalendarSection({
           <div
             key={day.date}
             title={day.completed ? `Completed — best ${day.bestScore.toLocaleString()}` : day.date}
-            style={{
-              aspectRatio: '1',
-              borderRadius: 10,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: 'var(--font-size-xs)',
-              fontWeight: day.isToday ? 800 : 600,
-              color: day.isToday
-                ? '#4a2c18'
-                : day.completed
-                  ? 'var(--color-green)'
-                  : 'rgba(245, 240, 232, 0.55)',
-              background: day.isToday
-                ? 'linear-gradient(135deg, var(--color-gold), var(--color-gold-light))'
-                : day.completed
-                  ? 'rgba(39, 174, 96, 0.14)'
-                  : 'rgba(255, 255, 255, 0.05)',
-              border: `1px solid ${
-                day.isToday
-                  ? 'rgba(201, 168, 76, 0.7)'
-                  : day.completed
-                    ? 'rgba(39, 174, 96, 0.3)'
-                    : 'rgba(255, 255, 255, 0.06)'
-              }`,
-            }}
+            className={[
+              styles.monthDay,
+              day.completed ? styles.monthDayDone : '',
+              day.isToday ? styles.monthDayToday : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
             role="img"
             aria-label={`${day.date}${day.completed ? ', completed' : ''}${day.isToday ? ', today' : ''}`}
           >
@@ -157,130 +108,45 @@ function MonthlyCalendarSection({
 /** One ranked row of the mock daily leaderboard. */
 function DailyLeaderboardRow({ entry, index }: { entry: LeaderboardEntry; index: number }) {
   const topThree = index < 3;
-  const medalColors = ['#FFD700', '#C0C0C0', '#CD7F32'];
   return (
     <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 10,
-        padding: '9px 12px',
-        background: entry.isCurrentPlayer
-          ? 'rgba(201, 168, 76, 0.14)'
-          : index % 2 === 0
-            ? 'rgba(255, 255, 255, 0.03)'
-            : 'transparent',
-        borderLeft: entry.isCurrentPlayer ? '3px solid var(--color-gold)' : '3px solid transparent',
-      }}
+      className={[
+        styles.row,
+        entry.isCurrentPlayer ? styles.rowMe : index % 2 === 0 ? styles.rowAlt : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
     >
-      <span
-        style={{
-          width: 22,
-          textAlign: 'center',
-          fontWeight: 800,
-          fontSize: 'var(--font-size-sm)',
-          color: topThree ? medalColors[index] : 'rgba(245, 240, 232, 0.4)',
-        }}
-        aria-hidden="true"
-      >
+      <span className={styles.rank} aria-hidden="true">
         {topThree ? ['🥇', '🥈', '🥉'][index] : entry.rank}
       </span>
-      <span
-        style={{
-          width: 30,
-          height: 30,
-          borderRadius: '50%',
-          background: 'rgba(255, 255, 255, 0.1)',
-          border: '1px solid rgba(255, 255, 255, 0.12)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontSize: 15,
-          flexShrink: 0,
-        }}
-        role="img"
-        aria-label={`${entry.playerName}'s avatar`}
-      >
+      <span className={styles.avatar} role="img" aria-label={`${entry.playerName}'s avatar`}>
         {avatarEmoji(entry.avatarId)}
       </span>
-      <span style={{ flex: 1, minWidth: 0 }}>
-        <span
-          style={{
-            display: 'block',
-            fontSize: 'var(--font-size-sm)',
-            fontWeight: 600,
-            color: '#f5f0e8',
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-          }}
-        >
+      <span className={styles.who}>
+        <span className={styles.name}>
           {entry.playerName}
-          {entry.isCurrentPlayer && (
-            <span
-              style={{
-                marginLeft: 6,
-                fontSize: 9,
-                fontWeight: 700,
-                padding: '1px 6px',
-                borderRadius: 'var(--radius-full)',
-                background: 'var(--color-gold)',
-                color: '#4a2c18',
-              }}
-            >
-              YOU
-            </span>
-          )}
+          {entry.isCurrentPlayer && <span className={styles.youTag}>YOU</span>}
         </span>
-        <span style={{ display: 'block', fontSize: 10, color: 'rgba(245, 240, 232, 0.4)' }}>
+        <span className={styles.sub}>
           Lv {entry.level} · {entry.country}
         </span>
       </span>
-      <span style={{ fontSize: 'var(--font-size-sm)', fontWeight: 800, color: 'var(--color-gold-light)' }}>
-        {entry.score.toLocaleString()}
-      </span>
+      <span className={styles.score}>{entry.score.toLocaleString()}</span>
     </div>
   );
 }
 
 function ObjectiveRow({ objective }: { objective: ChallengeObjective }) {
   return (
-    <li
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 10,
-        padding: '10px 12px',
-        borderRadius: 12,
-        background: 'rgba(255, 255, 255, 0.05)',
-        border: '1px solid rgba(255, 255, 255, 0.07)',
-      }}
-    >
-      <span
-        style={{
-          width: 26,
-          height: 26,
-          borderRadius: 'var(--radius-full)',
-          background: objective.completed ? 'var(--color-jade)' : 'rgba(255, 255, 255, 0.08)',
-          color: '#fff',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontSize: 'var(--font-size-xs)',
-          fontWeight: 800,
-          flexShrink: 0,
-        }}
-        aria-hidden="true"
-      >
+    <li className={`${styles.objective} ${objective.completed ? styles.objectiveDone : ''}`}>
+      <span className={styles.objectiveMark} aria-hidden="true">
         {objective.completed ? '✓' : '•'}
       </span>
-      <span style={{ fontSize: 'var(--font-size-sm)', color: '#f5f0e8', flex: 1 }}>
+      <span className={styles.objectiveText}>
         {objective.description}
         {objective.target != null && objective.type !== 'clear-board' && (
-          <span style={{ color: 'var(--color-gold-light)', fontWeight: 700 }}>
-            {' '}
-            ({objective.target.toLocaleString()})
-          </span>
+          <span className={styles.objectiveTarget}> ({objective.target.toLocaleString()})</span>
         )}
       </span>
     </li>
@@ -317,9 +183,9 @@ export const DailyChallengePage: React.FC = () => {
   if (!player) return null;
   if (!todayChallenge) {
     return (
-      <div className="page-container" style={{ background: 'var(--color-bg-dark)' }}>
+      <div className={`page-container ${styles.page}`}>
         <div className="page-content">
-          <p style={{ color: 'var(--color-text-muted)' }}>Loading today's challenge…</p>
+          <p className={styles.loading}>Loading today's challenge…</p>
         </div>
       </div>
     );
@@ -334,33 +200,20 @@ export const DailyChallengePage: React.FC = () => {
   };
 
   return (
-    <div
-      className="page-container"
-      style={{ background: 'linear-gradient(180deg, #1a2a3e 0%, #141428 100%)' }}
-    >
-      <div
-        className="page-content"
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 16,
-          color: 'var(--color-text-inverse)',
-        }}
-      >
-        <header style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <IconButton
-            icon={<ArrowLeft size={20} />}
-            label="Go back"
-            variant="ghost"
-            onClick={() => navigate('/modes')}
-          />
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <h1 style={{ margin: 0, fontSize: 'var(--font-size-2xl)', fontWeight: 800, color: '#f5f0e8' }}>
-              Daily Challenge
-            </h1>
-            <p style={{ margin: '2px 0 0', fontSize: 'var(--font-size-sm)', color: 'rgba(245, 240, 232, 0.55)' }}>
-              {todayLabel}
-            </p>
+    <div className={`page-container ${styles.page}`}>
+      <div className={`page-content ${styles.content}`}>
+        <header className={styles.header}>
+          <span className={styles.backSlot}>
+            <IconButton
+              icon={<ArrowLeft size={20} />}
+              label="Go back"
+              variant="ghost"
+              onClick={() => navigate('/modes')}
+            />
+          </span>
+          <div className={styles.headerCopy}>
+            <h1 className="page-title">Daily Challenge</h1>
+            <p className="page-subtitle">{todayLabel}</p>
           </div>
         </header>
 
@@ -368,69 +221,39 @@ export const DailyChallengePage: React.FC = () => {
           variants={listVariants}
           initial="hidden"
           animate="show"
-          style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
+          className={styles.stack}
         >
           {/* ── Today's challenge card ──────────────────────── */}
           <motion.section
             variants={itemVariants}
-            style={{
-              background: 'linear-gradient(120deg, rgba(201, 168, 76, 0.22), rgba(201, 168, 76, 0.08), rgba(201, 168, 76, 0.22))',
-              border: '1px solid rgba(201, 168, 76, 0.45)',
-              borderRadius: 20,
-              padding: '18px 16px',
-              boxShadow: 'var(--shadow-gold)',
-            }}
+            className={`${styles.hero} ${isCompleted ? styles.heroDone : ''}`}
             aria-label="Today's challenge"
           >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <p
-                style={{
-                  margin: 0,
-                  fontSize: 'var(--font-size-xs)',
-                  fontWeight: 700,
-                  letterSpacing: 2,
-                  textTransform: 'uppercase',
-                  color: 'var(--color-gold-light)',
-                }}
-              >
-                {isCompleted ? 'Completed' : 'Today\'s Board'}
-              </p>
+            <div className={styles.heroTop}>
+              <p className="section-title">{isCompleted ? 'Completed' : 'Today\'s Board'}</p>
               <span className={`badge ${isCompleted ? 'badge-jade' : 'badge-gold'}`}>
                 {isCompleted ? '✓ Done' : 'New'}
               </span>
             </div>
-            <h2 style={{ margin: '10px 0 2px', fontSize: 'var(--font-size-2xl)', fontWeight: 800, color: '#f5e7b2' }}>
-              {layoutName}
-            </h2>
-            <p style={{ margin: 0, fontSize: 'var(--font-size-sm)', color: 'rgba(245, 240, 232, 0.65)' }}>
+            <h2 className={styles.heroTitle}>{layoutName}</h2>
+            <p className={styles.heroMeta}>
               {todayChallenge.difficulty} difficulty · one attempt a day
             </p>
 
-            <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
+            <div className={styles.rewardRow}>
               <CurrencyBadge type="coins" amount={todayChallenge.reward.coins ?? 0} size="sm" />
               <CurrencyBadge type="gems" amount={todayChallenge.reward.gems ?? 0} size="sm" />
               <CurrencyBadge type="xp" amount={todayChallenge.reward.xp ?? 0} size="sm" />
             </div>
 
             {isCompleted ? (
-              <div
-                style={{
-                  marginTop: 14,
-                  padding: '12px 14px',
-                  borderRadius: 14,
-                  background: 'rgba(255, 255, 255, 0.06)',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 12,
-                }}
-              >
-                <Trophy size={22} color="var(--color-gold)" aria-hidden="true" />
-                <div style={{ flex: 1 }}>
-                  <p style={{ margin: 0, fontSize: 'var(--font-size-sm)', fontWeight: 700, color: '#f5e7b2' }}>
+              <div className={styles.bestPanel}>
+                <Trophy size={22} className={styles.bestIcon} aria-hidden="true" />
+                <div className={styles.bestCopy}>
+                  <p className={styles.bestTitle}>
                     Best score {todayChallenge.bestScore.toLocaleString()}
                   </p>
-                  <p style={{ margin: '2px 0 0', fontSize: 'var(--font-size-xs)', color: 'rgba(245, 240, 232, 0.55)' }}>
+                  <p className={styles.bestSub}>
                     {todayChallenge.bestTime !== null
                       ? `Best time ${formatTime(todayChallenge.bestTime)}`
                       : 'No time recorded'}
@@ -438,8 +261,14 @@ export const DailyChallengePage: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <div style={{ marginTop: 14 }}>
-                <PrimaryButton variant="gold" fullWidth onClick={handlePlay} leftIcon={<Play size={18} />}>
+              <div className={styles.playRow}>
+                <PrimaryButton
+                  variant="gold"
+                  size="lg"
+                  fullWidth
+                  onClick={handlePlay}
+                  leftIcon={<Play size={18} />}
+                >
                   Play Today's Challenge
                 </PrimaryButton>
               </div>
@@ -448,19 +277,11 @@ export const DailyChallengePage: React.FC = () => {
 
           {/* ── Objectives ─────────────────────────────────── */}
           <motion.section variants={itemVariants} aria-label="Challenge objectives">
-            <p
-              style={{
-                margin: '0 0 8px',
-                fontSize: 'var(--font-size-xs)',
-                fontWeight: 700,
-                letterSpacing: 2,
-                textTransform: 'uppercase',
-                color: 'var(--color-gold-light)',
-              }}
-            >
-              Objectives
-            </p>
-            <ul style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 0, margin: 0 }}>
+            <div className={styles.sectionHead}>
+              <Trophy size={15} className={styles.sectionIcon} aria-hidden="true" />
+              <p className="section-title">Objectives</p>
+            </div>
+            <ul className={styles.objectives}>
               {todayChallenge.objectives.map((objective) => (
                 <ObjectiveRow key={`${objective.type}-${objective.target ?? ''}`} objective={objective} />
               ))}
@@ -470,105 +291,55 @@ export const DailyChallengePage: React.FC = () => {
           {/* ── Streak + countdown ─────────────────────────── */}
           <motion.section
             variants={itemVariants}
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: 12,
-            }}
+            className={styles.statGrid}
             aria-label="Streak and countdown"
           >
             <div
-              style={{
-                padding: '14px',
-                borderRadius: 16,
-                background: 'rgba(255, 255, 255, 0.055)',
-                border: '1px solid rgba(255, 255, 255, 0.09)',
-                textAlign: 'center',
-              }}
+              className={[
+                'glass-panel',
+                styles.statCard,
+                streak > 0 ? styles.streakLive : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
             >
-              <Flame size={20} color="var(--color-warning)" style={{ margin: '0 auto 6px' }} aria-hidden="true" />
-              <p style={{ margin: 0, fontSize: 'var(--font-size-xl)', fontWeight: 800, color: '#f5e7b2' }}>
-                {streak}
-              </p>
-              <p style={{ margin: '2px 0 0', fontSize: 'var(--font-size-xs)', color: 'rgba(245, 240, 232, 0.55)' }}>
-                day streak
-              </p>
+              <Flame size={20} className={`${styles.statIcon} ${styles.streakIcon}`} aria-hidden="true" />
+              <p className={styles.statValue}>{streak}</p>
+              <p className={styles.statLabel}>day streak</p>
             </div>
-            <div
-              style={{
-                padding: '14px',
-                borderRadius: 16,
-                background: 'rgba(255, 255, 255, 0.055)',
-                border: '1px solid rgba(255, 255, 255, 0.09)',
-                textAlign: 'center',
-              }}
-            >
-              <Clock size={20} color="var(--color-gold)" style={{ margin: '0 auto 6px' }} aria-hidden="true" />
-              <p style={{ margin: 0, fontSize: 'var(--font-size-xl)', fontWeight: 800, color: '#f5e7b2' }}>
-                {timeUntilNext}
-              </p>
-              <p style={{ margin: '2px 0 0', fontSize: 'var(--font-size-xs)', color: 'rgba(245, 240, 232, 0.55)' }}>
-                until next
-              </p>
+            <div className={`glass-panel ${styles.statCard}`}>
+              <Clock size={20} className={`${styles.statIcon} ${styles.clockIcon}`} aria-hidden="true" />
+              <p className={styles.statValue}>{timeUntilNext}</p>
+              <p className={styles.statLabel}>until next</p>
             </div>
           </motion.section>
 
           {/* ── 7-day calendar ─────────────────────────────── */}
           <motion.section variants={itemVariants} aria-label="Last 7 days">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10 }}>
-              <CalendarDays size={15} color="var(--color-gold-light)" aria-hidden="true" />
-              <p
-                style={{
-                  margin: 0,
-                  fontSize: 'var(--font-size-xs)',
-                  fontWeight: 700,
-                  letterSpacing: 2,
-                  textTransform: 'uppercase',
-                  color: 'var(--color-gold-light)',
-                }}
-              >
-                Last 7 Days
-              </p>
+            <div className={styles.sectionHead}>
+              <CalendarDays size={15} className={styles.sectionIcon} aria-hidden="true" />
+              <p className="section-title">Last 7 Days</p>
             </div>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(7, 1fr)',
-                gap: 6,
-              }}
-            >
+            <div className={styles.weekGrid}>
               {calendarDays.map((day) => (
                 <div
                   key={day.date}
-                  style={{
-                    padding: '10px 2px',
-                    borderRadius: 12,
-                    textAlign: 'center',
-                    background: day.isToday
-                      ? 'rgba(201, 168, 76, 0.18)'
-                      : day.completed
-                        ? 'rgba(39, 174, 96, 0.16)'
-                        : 'rgba(255, 255, 255, 0.045)',
-                    border: `1px solid ${
-                      day.isToday ? 'rgba(201, 168, 76, 0.5)' : 'rgba(255, 255, 255, 0.07)'
-                    }`,
-                  }}
+                  className={[
+                    styles.dayCell,
+                    day.completed ? styles.dayCellDone : '',
+                    day.isToday ? styles.dayCellToday : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
                 >
                   <span
-                    style={{
-                      display: 'block',
-                      fontSize: 'var(--font-size-sm)',
-                      fontWeight: 700,
-                      color: day.completed ? 'var(--color-green)' : 'rgba(245, 240, 232, 0.7)',
-                    }}
+                    className={styles.dayMark}
                     role="img"
                     aria-label={day.completed ? `${shortDateKey(day.date)} completed` : shortDateKey(day.date)}
                   >
                     {day.completed ? '★' : '·'}
                   </span>
-                  <span style={{ display: 'block', fontSize: 10, color: 'rgba(245, 240, 232, 0.45)' }}>
-                    {shortDateKey(day.date)}
-                  </span>
+                  <span className={styles.dayLabel}>{shortDateKey(day.date)}</span>
                 </div>
               ))}
             </div>
@@ -579,29 +350,11 @@ export const DailyChallengePage: React.FC = () => {
 
           {/* ── Daily leaderboard ──────────────────────────── */}
           <motion.section variants={itemVariants} aria-label="Daily challenge leaderboard">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10 }}>
-              <Medal size={15} color="var(--color-gold-light)" aria-hidden="true" />
-              <p
-                style={{
-                  margin: 0,
-                  fontSize: 'var(--font-size-xs)',
-                  fontWeight: 700,
-                  letterSpacing: 2,
-                  textTransform: 'uppercase',
-                  color: 'var(--color-gold-light)',
-                }}
-              >
-                Today's Best
-              </p>
+            <div className={styles.sectionHead}>
+              <Medal size={15} className={styles.sectionIcon} aria-hidden="true" />
+              <p className="section-title">Today's Best</p>
             </div>
-            <div
-              style={{
-                borderRadius: 16,
-                overflow: 'hidden',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
-                background: 'rgba(255, 255, 255, 0.04)',
-              }}
-            >
+            <div className={`glass-panel ${styles.board}`}>
               {getDailyChallengeLeaderboard().slice(0, 10).map((entry, index) => (
                 <DailyLeaderboardRow key={`${entry.playerName}-${entry.rank}`} entry={entry} index={index} />
               ))}

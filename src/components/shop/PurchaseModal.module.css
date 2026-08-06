@@ -1,0 +1,129 @@
+/* ─── Purchase Modal ───────────────────────────────────────
+   Rendered inside the shared (light-surface) Modal dialog. */
+
+.description {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-size-base);
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+}
+
+/* ─── Price rows ────────────────────────────────────────── */
+.priceList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.priceRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 52px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, rgba(201, 168, 76, 0.12), rgba(201, 168, 76, 0.05));
+  border: 1px solid rgba(201, 168, 76, 0.3);
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+
+/* Cannot afford this line item — cool it to the error palette. */
+.priceRowShort {
+  background: linear-gradient(180deg, rgba(231, 76, 60, 0.1), rgba(231, 76, 60, 0.04));
+  border-color: rgba(231, 76, 60, 0.32);
+}
+
+.priceLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.priceCaption {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.balance {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.balanceOk {
+  color: #1d6b40;
+  background: rgba(39, 174, 96, 0.14);
+  border: 1px solid rgba(39, 174, 96, 0.3);
+}
+
+.balanceShort {
+  color: #b03225;
+  background: rgba(231, 76, 60, 0.13);
+  border: 1px solid rgba(231, 76, 60, 0.32);
+}
+
+/* ─── Blocking notices ──────────────────────────────────── */
+.notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.45;
+}
+
+.noticeLocked {
+  color: #8a5a06;
+  background: rgba(243, 156, 18, 0.12);
+  border: 1px solid rgba(243, 156, 18, 0.34);
+}
+
+.noticeShort {
+  color: #b03225;
+  background: rgba(231, 76, 60, 0.1);
+  border: 1px solid rgba(231, 76, 60, 0.3);
+}
+
+.noticeIcon {
+  flex-shrink: 0;
+}
+
+/* ─── Footer actions ────────────────────────────────────── */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.cancelButton {
+  flex: 1;
+}
+
+.buyButton {
+  flex: 2;
+}
+
+.buyButton:not(:disabled) {
+  box-shadow: 0 3px 12px rgba(201, 168, 76, 0.4), 0 0 18px rgba(201, 168, 76, 0.22);
+}
+
+.buyButton:not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 16px rgba(201, 168, 76, 0.48), 0 0 22px rgba(201, 168, 76, 0.3);
+}

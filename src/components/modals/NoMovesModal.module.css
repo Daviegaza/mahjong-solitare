@@ -19,12 +19,64 @@
   margin: 0 0 var(--space-2);
 }
 
+.iconBadgeTime {
+  color: #ff9d8e;
+  background: rgba(255, 104, 89, 0.16);
+}
+
 .hint {
   text-align: center;
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
   line-height: 1.5;
   margin: 0 0 var(--space-6);
+}
+
+/* Proximity bar: reframes the stop as "look how far you got". */
+.proximity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+}
+
+.proximityTrack {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.proximityFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #34c392, #f3ca70);
+  box-shadow: 0 0 8px rgba(80, 218, 169, 0.5);
+}
+
+.proximityValue {
+  flex: 0 0 auto;
+  color: var(--color-gold);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.streakNote {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0 0 var(--space-5);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid rgba(255, 160, 56, 0.32);
+  border-radius: var(--radius-full);
+  color: #ffc978;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
 }
 
 .options {

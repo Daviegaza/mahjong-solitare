@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import type { GameConfig, GameSession } from '@/types';
 import { useGameStore } from '@/stores/useGameStore';
-import { usePlayerStore } from '@/stores/playerStore';
+import { calculateBoosterCashIn, usePlayerStore } from '@/stores/playerStore';
 import { useProgressStore } from '@/stores/useProgressStore';
 import { useAdventureStore } from '@/stores/useAdventureStore';
 import { applyReward } from '@/stores/applyReward';
@@ -141,7 +141,15 @@ export const ResultsPage: React.FC = () => {
   const stars = session && won ? computeStars(session) : 0;
   const badges = session && won ? getResultBadges(session, elapsedMs) : [];
   const xpGained = session && config ? calculateXpGain(session, config) : 0;
-  const coinsGained = session && config ? calculateCoinGain(session, config) : 0;
+  const coinsGained =
+    session && config
+      ? calculateCoinGain(session, config) +
+        calculateBoosterCashIn(
+          config.hintsAllowed - session.hintsUsed,
+          config.shufflesAllowed - session.shufflesUsed,
+          won,
+        ).coins
+      : 0;
   const completionBonus =
     session && config ? calculateCompletionBonus(session, config) : 0;
 
@@ -182,6 +190,7 @@ export const ResultsPage: React.FC = () => {
 
     // Statistics, history, missions, achievements and player counters.
     const progress = useProgressStore.getState().recordGameResult({
+      sessionId: session.id,
       mode: session.mode,
       layoutId: session.layoutId,
       layoutName: getLayoutMeta(session.layoutId).name,
@@ -201,13 +210,10 @@ export const ResultsPage: React.FC = () => {
       achievements: progress.unlockedAchievements.map((achievement) => achievement.title),
     });
 
-    // Currency / XP rewards (matches the amounts shown on the card).
-    if (config) {
-      applyReward({
-        xp: calculateXpGain(session, config),
-        coins: calculateCoinGain(session, config),
-      });
-    }
+    // NOTE: the per-game coin/XP grant is owned by
+    // `playerStore.updateAfterGame` (called once from `gameStore.endGame`).
+    // This page only *displays* those amounts — granting them again here would
+    // pay the player two to three times for one board.
 
     // Daily challenge completion + one-time reward grant.
     if (cleared && session.mode === 'daily-challenge' && todayChallenge) {
@@ -215,21 +221,30 @@ export const ResultsPage: React.FC = () => {
       applyReward(todayChallenge.reward);
     }
 
-    // Level-up banner data (after rewards are applied).
+    // Level-up banner data. The game's XP already landed before this page
+    // mounted, so the "before" level is reconstructed from the XP total minus
+    // this game's gain rather than from a stale profile snapshot.
     const updated = usePlayerStore.getState().player;
-    const before = player?.level ?? 1;
     if (updated) {
       const level = Math.min(updated.level, LEVELS.MAX_LEVEL);
       const threshold = LEVELS.XP_THRESHOLDS[level - 1] ?? 0;
       const nextThreshold = LEVELS.XP_THRESHOLDS[level] ?? threshold;
+      const xpBefore = Math.max(0, updated.xp - (config ? calculateXpGain(session, config) : 0));
+      let levelBefore = 1;
+      while (
+        levelBefore < LEVELS.MAX_LEVEL &&
+        xpBefore >= (LEVELS.XP_THRESHOLDS[levelBefore] ?? Number.POSITIVE_INFINITY)
+      ) {
+        levelBefore += 1;
+      }
       setOutcome({
-        levelUp: updated.level > before,
+        levelUp: level > levelBefore,
         level,
         xpIntoLevel: Math.max(0, updated.xp - threshold),
         xpForNextLevel: Math.max(1, nextThreshold - threshold),
       });
     }
-  }, [session, config, activeAdventure, todayChallenge, completeChallenge, elapsedMs, player]);
+  }, [session, config, activeAdventure, todayChallenge, completeChallenge, elapsedMs]);
 
   // ─── Handlers ─────────────────────────────────────────────
   const handleReplay = () => {

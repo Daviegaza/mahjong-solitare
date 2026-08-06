@@ -218,8 +218,8 @@ export const LeaderboardPage: React.FC = () => {
   };
 
   return (
-    <div className="page-container">
-      <MobileHeader title="Leaderboards" showBack />
+    <div className={`page-container ${styles.page}`}>
+      <MobileHeader title="Leaderboards" showBack dark />
 
       <div className={styles.tabsRow} role="tablist" aria-label="Leaderboard categories">
         {CATEGORIES.map((category) => (

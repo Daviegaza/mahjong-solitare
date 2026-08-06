@@ -8,8 +8,8 @@ import { create } from 'zustand';
 import type { PlayerProfile, Theme, TileSet } from '@/types';
 import { loadData, removeData, saveData } from '@/engine/persistence';
 import { DEFAULT_THEME_ID, THEMES, applyThemeCss } from '@/data/themes';
-import { DEFAULT_TILE_SET_ID, TILE_SETS } from '@/data/tiles';
-import { LEVELS, XP } from '@/constants';
+import { DEFAULT_TILE_SET_ID, TILE_SETS, applyTileSetCss } from '@/data/tiles';
+import { BOOSTER_CASH_IN, LEVELS, XP } from '@/constants';
 import { xpForLevel } from '@/utils';
 import { createDefaultPlayer } from '@/data/mock/player';
 
@@ -95,6 +95,7 @@ function loadShopCollections(): ShopCollections {
     tileSets.forEach((tileSet) => {
       tileSet.equipped = tileSet.id === equippedTileSet.id;
     });
+    applyTileSetCss(equippedTileSet);
   }
 
   return { themes, tileSets };
@@ -110,6 +111,39 @@ const initialCollections =
 
 function persistShop(collections: ShopCollections): void {
   saveData<ShopCollections>(SHOP_KEY, collections);
+}
+
+// ─── Booster cash-in ─────────────────────────────────────────────────────────
+
+/** Coins paid out for the boosters a player finished the board without using. */
+export interface BoosterCashIn {
+  /** Unused hints that were cashed in (capped). */
+  hints: number;
+  /** Unused shuffles that were cashed in (capped). */
+  shuffles: number;
+  /** Coins the cash-in is worth. */
+  coins: number;
+}
+
+/**
+ * Values the unused boosters are worth at the end of a cleared board. Pure, so
+ * the win screen can render exactly what `updateAfterGame` grants without
+ * granting anything itself.
+ */
+export function calculateBoosterCashIn(
+  hintsRemaining: number,
+  shufflesRemaining: number,
+  cleared: boolean,
+): BoosterCashIn {
+  if (!cleared) return { hints: 0, shuffles: 0, coins: 0 };
+  const clamp = (value: number) => {
+    // Zen-style unlimited budgets have nothing meaningful to cash in.
+    if (value >= 999) return 0;
+    return Math.max(0, Math.min(Math.floor(value) || 0, BOOSTER_CASH_IN.MAX_CASHED));
+  };
+  const hints = clamp(hintsRemaining);
+  const shuffles = clamp(shufflesRemaining);
+  return { hints, shuffles, coins: (hints + shuffles) * BOOSTER_CASH_IN.COINS_EACH };
 }
 
 interface PlayerState {
@@ -149,7 +183,19 @@ interface PlayerState {
   addXp: (amount: number) => void;
   addHintTokens: (amount: number) => void;
   addShuffleTokens: (amount: number) => void;
-  /** Applies a finished game to the profile (stats, coins, XP, stars). */
+  /**
+   * Applies a finished game to the profile (stats, coins, XP, stars).
+   *
+   * ── Counter ownership ──────────────────────────────────────────────────
+   * This action is the SINGLE owner of the per-game profile counters
+   * (`boardsPlayed`, `boardsCleared`, `totalPairsMatched`, `bestTime`,
+   * `highestScore`, `highestCombo`, `stars`) and of the per-game coin/XP
+   * grant. It is called exactly once per finished game, from
+   * `gameStore.endGame`, which guards against re-entry on an already-ended
+   * session. `useProgressStore.recordGameResult` deliberately does NOT touch
+   * these counters (it owns statistics/missions/achievements instead), and
+   * `ResultsPage` deliberately does NOT re-grant coins/XP.
+   */
   updateAfterGame: (stats: {
     cleared: boolean;
     score: number;
@@ -158,6 +204,12 @@ interface PlayerState {
     hints: number;
     shuffles: number;
     combo: number;
+    /** Coins to grant; falls back to the built-in formula when omitted. */
+    coinsEarned?: number;
+    /** XP to grant; falls back to the built-in formula when omitted. */
+    xpEarned?: number;
+    /** Unused-booster payout shown on the win screen (added to `coinsEarned`). */
+    boosterCoins?: number;
   }) => void;
   /** Extends (`increment`) or resets the current win streak. */
   updateStreak: (increment: boolean) => void;
@@ -325,8 +377,11 @@ export const usePlayerStore = create<PlayerState>()((set, get) => ({
     const player = get().player;
     if (!player) return;
 
-    const xpEarned = XP.PER_GAME + (stats.cleared ? XP.PER_CLEAR : 0) + stats.pairs * 2;
-    const coinsEarned = stats.cleared ? 50 + stats.pairs * 5 : 10 + stats.pairs * 2;
+    const xpEarned =
+      stats.xpEarned ?? XP.PER_GAME + (stats.cleared ? XP.PER_CLEAR : 0) + stats.pairs * 2;
+    const coinsEarned =
+      (stats.coinsEarned ?? (stats.cleared ? 50 + stats.pairs * 5 : 10 + stats.pairs * 2)) +
+      (stats.boosterCoins ?? 0);
 
     get().updatePlayer({
       coins: player.coins + coinsEarned,
@@ -349,10 +404,12 @@ export const usePlayerStore = create<PlayerState>()((set, get) => ({
   updateStreak: (increment) => {
     const player = get().player;
     if (!player) return;
-    const currentStreak = increment ? player.currentStreak + 1 : 0;
+    // Consecutive-win streak — distinct from the daily login/challenge
+    // streak (player.currentStreak/bestStreak, owned by useRewardStore).
+    const winStreak = increment ? player.winStreak + 1 : 0;
     get().updatePlayer({
-      currentStreak,
-      bestStreak: Math.max(player.bestStreak, currentStreak),
+      winStreak,
+      bestWinStreak: Math.max(player.bestWinStreak, winStreak),
     });
   },
 
@@ -446,6 +503,7 @@ export const usePlayerStore = create<PlayerState>()((set, get) => ({
     set({ tileSets });
     persistShop({ themes: get().themes, tileSets });
     get().updatePlayer({ equippedTileSetId: id });
+    applyTileSetCss(tileSet);
     return true;
   },
 }));

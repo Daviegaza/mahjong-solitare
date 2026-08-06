@@ -101,8 +101,8 @@ export const RewardsPage: React.FC = () => {
   };
 
   return (
-    <div className="page-container">
-      <MobileHeader title="Rewards" showBack />
+    <div className={`page-container ${styles.page}`}>
+      <MobileHeader title="Rewards" showBack dark />
 
       <div className={styles.content}>
         {/* ── Daily login rewards ──────────────────────────── */}

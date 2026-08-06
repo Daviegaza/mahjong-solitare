@@ -22,6 +22,29 @@
   right: 0;
 }
 
+/* For pages whose body sits on the app's dark root background — keeps the
+   header on the same surface as the content instead of the light default. */
+.dark {
+  background: transparent;
+  border-bottom: none;
+}
+
+.dark .title,
+.dark .backButton,
+.dark .iconButton {
+  color: var(--color-ivory);
+}
+
+.dark .backButton:hover,
+.dark .iconButton:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.dark .backButton:active,
+.dark .iconButton:active {
+  background: rgba(255, 255, 255, 0.14);
+}
+
 .left,
 .right {
   width: 48px;

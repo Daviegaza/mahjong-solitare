@@ -27,19 +27,22 @@ import { findBestHint } from '@/engine/hints';
 import { shuffleRemainingTiles } from '@/engine/shuffle';
 import {
   calculateBloomBonus,
+  calculateCoinGain,
   calculateCompletionBonus,
   calculatePairScore,
+  calculateXpGain,
   getComboLabel,
   getComboMultiplier,
 } from '@/engine/scoring';
+import { getStreakBonuses } from '@/utils/gameConfig';
 import { deleteSave, loadGame, removeData, saveGame } from '@/engine/persistence';
 import { LAYOUTS } from '@/data/layouts/index';
 import { getLayoutMeta } from '@/data/layouts';
 import { generateId } from '@/utils';
 import { toDateKey } from '@/utils/format';
 import { SCORING } from '@/constants';
-import { usePlayerStore } from './playerStore';
-import { useProgressStore } from './progressStore';
+import { calculateBoosterCashIn, usePlayerStore } from './playerStore';
+import { useProgressStore } from './useProgressStore';
 
 const ACTIVE_GAME_KEY = 'mahjong-solitaire:active-game';
 
@@ -212,12 +215,20 @@ export const useGameStore = create<GameState>()((set, get) => {
         seed,
       };
 
+      // "Butler's Gift" top tier: open the board with one pair already lit up
+      // (free — it does not consume the hint budget).
+      const starterPair = getStreakBonuses(config.winStreak ?? 0).freeStarterPair
+        ? findBestHint(placed)
+        : null;
+
       commit(session, {
         config,
         isActive: true,
         selectedTileId: null,
-        hintHighlight: null,
-        hintPair: null,
+        hintHighlight: starterPair
+          ? { tile1Id: starterPair.tile1Id, tile2Id: starterPair.tile2Id }
+          : null,
+        hintPair: starterPair ? { t1: starterPair.tile1Id, t2: starterPair.tile2Id } : null,
         comboTimer: 0,
       });
     },
@@ -523,6 +534,16 @@ export const useGameStore = create<GameState>()((set, get) => {
 
       if (status === 'won' || status === 'lost') {
         const cleared = status === 'won';
+        // Unused boosters are cashed into coins on the victory screen. The
+        // grant happens here (exactly once); WinModal only displays it.
+        const cashIn = config
+          ? calculateBoosterCashIn(
+              config.hintsAllowed - ended.hintsUsed,
+              config.shufflesAllowed - ended.shufflesUsed,
+              cleared,
+            )
+          : { hints: 0, shuffles: 0, coins: 0 };
+
         usePlayerStore.getState().updateStreak(cleared);
         usePlayerStore.getState().updateAfterGame({
           cleared,
@@ -532,8 +553,15 @@ export const useGameStore = create<GameState>()((set, get) => {
           hints: ended.hintsUsed,
           shuffles: ended.shufflesUsed,
           combo: ended.combo.count,
+          // Same formulas the results/win screens display, so what the player
+          // is shown is exactly what lands in the wallet.
+          coinsEarned: config ? calculateCoinGain(ended, config) : undefined,
+          xpEarned: config ? calculateXpGain(ended, config) : undefined,
+          boosterCoins: cashIn.coins,
         });
         useProgressStore.getState().recordMatch({
+          sessionId: ended.id,
+          undosUsed: ended.undosUsed,
           date: toDateKey(new Date()),
           mode: ended.mode,
           layoutId: ended.layoutId,

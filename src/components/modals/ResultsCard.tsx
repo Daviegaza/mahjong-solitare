@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import type { GameConfig, GameSession } from '@/types';
 import { PrimaryButton } from '@/components/common/PrimaryButton';
+import { calculateBoosterCashIn } from '@/stores/playerStore';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { formatTime } from '@/utils';
 import {
@@ -86,7 +87,12 @@ export function ResultsCard({ session, config, onReplay, onLobby }: ResultsCardP
   const stars = won ? computeStars(session) : 0;
   const badges = won ? getResultBadges(session, elapsedMs) : [];
   const xp = won ? calculateXpGain(session, config) : 0;
-  const coins = won ? calculateCoinGain(session, config) : 0;
+  const cashIn = calculateBoosterCashIn(
+    config.hintsAllowed - session.hintsUsed,
+    config.shufflesAllowed - session.shufflesUsed,
+    won,
+  );
+  const coins = won ? calculateCoinGain(session, config) + cashIn.coins : 0;
   const completionBonus = won ? calculateCompletionBonus(session, config) : 0;
   const animatedScore = useCountUp(session.score, !reducedMotion, 1100);
 

@@ -88,17 +88,32 @@
   --radius-2xl: 1.5rem;
   --radius-full: 9999px;
 
-  /* Shadows */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08);
-  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.12);
-  --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.15);
-  --shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.2);
+  /* Shadows (soft, layered) */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.08), 0 6px 14px rgba(0, 0, 0, 0.12);
+  --shadow-lg: 0 4px 8px rgba(0, 0, 0, 0.1), 0 12px 28px rgba(0, 0, 0, 0.16);
+  --shadow-xl: 0 8px 16px rgba(0, 0, 0, 0.14), 0 24px 48px rgba(0, 0, 0, 0.22);
   --shadow-gold: 0 0 20px rgba(201, 168, 76, 0.4);
+  --shadow-focus: 0 0 0 3px rgba(201, 168, 76, 0.35), 0 0 16px rgba(201, 168, 76, 0.3);
+
+  /* Glassmorphism recipe (for dark backgrounds) */
+  --glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.035));
+  --glass-bg-strong: linear-gradient(180deg, rgba(10, 34, 34, 0.82), rgba(6, 22, 24, 0.72));
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-border-gold: rgba(201, 168, 76, 0.38);
+  --glass-blur: 18px;
+  --glass-shadow: 0 4px 10px rgba(0, 0, 0, 0.18), 0 14px 34px rgba(0, 0, 0, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+  /* Page gradients (dark, cohesive across screens) */
+  --gradient-page-dark: linear-gradient(180deg, #12302b 0%, #101f2e 52%, #0c1420 100%);
+  --gradient-page-forest: linear-gradient(180deg, #0e2a1f 0%, #14503a 52%, #0b1f16 100%);
 
   /* Animation */
   --transition-fast: 150ms ease;
   --transition-normal: 250ms ease;
   --transition-slow: 400ms ease;
+  --transition-smooth: 220ms cubic-bezier(0.4, 0, 0.2, 1);
   --transition-spring: 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* Z-index */
@@ -210,6 +225,8 @@ input, textarea {
 :focus-visible {
   outline: 2px solid var(--color-gold);
   outline-offset: 2px;
+  box-shadow: var(--shadow-focus);
+  border-radius: var(--radius-sm);
 }
 
 /* ─── Utility Classes ───────────────────────────────────── */
@@ -330,6 +347,81 @@ input, textarea {
 .card-dark {
   background: var(--color-surface-dark);
   border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* ─── Glass panel (frosted card for dark backgrounds) ───── */
+.glass-panel {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  color: var(--color-text-inverse);
+}
+
+.glass-panel-strong {
+  background: var(--glass-bg-strong);
+}
+
+.glass-panel-gold {
+  border-color: var(--glass-border-gold);
+}
+
+/* ─── Elevated card (light surfaces) ────────────────────── */
+.elevated-card {
+  background: var(--color-surface);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+}
+
+/* ─── Press micro-interaction ───────────────────────────── */
+.press-scale {
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+    border-color var(--transition-fast), background-color var(--transition-fast),
+    opacity var(--transition-fast);
+}
+
+.press-scale:active {
+  transform: scale(0.97);
+}
+
+/* ─── Typography rhythm ─────────────────────────────────── */
+.page-title {
+  margin: 0;
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-extrabold);
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  color: var(--color-ivory);
+}
+
+.page-subtitle {
+  margin: 2px 0 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-normal);
+  color: rgba(245, 240, 232, 0.58);
+}
+
+.section-title {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-gold-light);
+}
+
+.body-text {
+  font-size: var(--font-size-base);
+  line-height: 1.55;
+}
+
+.caption {
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+  color: var(--color-text-muted);
 }
 
 /* ─── Badge ─────────────────────────────────────────────── */

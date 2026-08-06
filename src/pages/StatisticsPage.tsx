@@ -1,10 +1,16 @@
 import React, { useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { MobileHeader } from '@/components/navigation/MobileHeader';
-import { MODE_LABELS, mockMatchHistory, mockStatistics } from '@/data/mock/statistics';
+import { EmptyState } from '@/components/common';
+import { useProgressStore } from '@/stores/useProgressStore';
+import { MODE_LABELS } from '@/data/mock/statistics';
 import { formatNumber } from '@/utils/format';
 import { formatTime } from '@/utils';
 import type { GameMode } from '@/types';
 import styles from './StatisticsPage.module.css';
+
+/** How many recent games the score / completion charts show. */
+const CHART_GAMES = 10;
 
 // ─── Chart palette (validated against the dark card surface) ───────────────
 // The four slots pass the CVD / normal-vision / contrast checks on the dark
@@ -65,7 +71,15 @@ function StatTile({ label, value }: StatTileProps) {
  * summary and per-layout performance.
  */
 export const StatisticsPage: React.FC = () => {
-  const stats = mockStatistics;
+  const navigate = useNavigate();
+  const stats = useProgressStore((state) => state.statistics);
+  const matchHistory = useProgressStore((state) => state.matchHistory);
+
+  const scoreHistory = useMemo(() => stats.scoreHistory.slice(-CHART_GAMES), [stats]);
+  const completionHistory = useMemo(
+    () => stats.completionHistory.slice(-CHART_GAMES),
+    [stats],
+  );
 
   const playedModes = useMemo(
     () =>
@@ -100,13 +114,13 @@ export const StatisticsPage: React.FC = () => {
   }, [playedModes, totalGames]);
 
   const maxScore = useMemo(
-    () => Math.max(0, ...stats.scoreHistory.map((entry) => entry.score)),
-    [stats],
+    () => Math.max(0, ...scoreHistory.map((entry) => entry.score)),
+    [scoreHistory],
   );
 
   const layoutStats = useMemo(() => {
     const byName = new Map<string, LayoutStat>();
-    for (const game of mockMatchHistory) {
+    for (const game of matchHistory) {
       const existing = byName.get(game.layoutName);
       if (existing) {
         existing.played += 1;
@@ -124,10 +138,33 @@ export const StatisticsPage: React.FC = () => {
     return [...byName.values()].sort(
       (a, b) => b.played - a.played || a.name.localeCompare(b.name),
     );
-  }, []);
+  }, [matchHistory]);
 
   const rate = Math.min(100, Math.max(0, stats.completionRate));
   const ringOffset = RING_CIRCUMFERENCE * (1 - rate / 100);
+
+  // New player with no recorded games yet — friendly empty state.
+  if (stats.gamesPlayed === 0) {
+    return (
+      <div className={styles.page}>
+        <MobileHeader
+          title="Statistics"
+          showBack
+          backTo="/profile"
+          rightAction={<span aria-hidden="true" />}
+          dark
+        />
+        <div className={styles.content}>
+          <EmptyState
+            icon="📊"
+            title="No statistics yet"
+            description="Finish your first game and your scores, times and completion history will show up here."
+            action={{ label: 'Play a Game', onClick: () => navigate('/lobby') }}
+          />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.page}>
@@ -136,6 +173,7 @@ export const StatisticsPage: React.FC = () => {
         showBack
         backTo="/profile"
         rightAction={<span aria-hidden="true" />}
+        dark
       />
 
       <div className={styles.content}>
@@ -206,11 +244,11 @@ export const StatisticsPage: React.FC = () => {
           <h3 className={styles.chartTitle}>Score History</h3>
           <p className={styles.chartSubtitle}>Last 10 games</p>
           <div className={styles.bars} role="img" aria-label="Score of each of the last 10 games">
-            {stats.scoreHistory.map((entry) => {
+            {scoreHistory.map((entry, index) => {
               const heightPercent = maxScore > 0 ? (entry.score / maxScore) * 100 : 0;
               const isBest = entry.score === maxScore;
               return (
-                <div key={entry.date} className={styles.barSlot}>
+                <div key={`${entry.date}-${index}`} className={styles.barSlot}>
                   <div className={styles.barTrack}>
                     <div className={styles.bar} style={{ height: `${Math.max(6, heightPercent)}%` }} />
                     <div className={styles.barTooltip} role="tooltip">
@@ -239,8 +277,8 @@ export const StatisticsPage: React.FC = () => {
               </tr>
             </thead>
             <tbody>
-              {stats.scoreHistory.map((entry) => (
-                <tr key={entry.date}>
+              {scoreHistory.map((entry, index) => (
+                <tr key={`${entry.date}-${index}`}>
                   <td>{entry.date}</td>
                   <td>{formatNumber(entry.score)}</td>
                 </tr>
@@ -254,9 +292,9 @@ export const StatisticsPage: React.FC = () => {
           <h3 className={styles.chartTitle}>Completion History</h3>
           <p className={styles.chartSubtitle}>Last 10 games</p>
           <div className={styles.dots} role="img" aria-label="Result of each of the last 10 games">
-            {stats.completionHistory.map((entry) => (
+            {completionHistory.map((entry, index) => (
               <span
-                key={entry.date}
+                key={`${entry.date}-${index}`}
                 className={`${styles.dot} ${entry.cleared ? styles.dotWin : styles.dotLoss}`}
                 title={`${shortDateKey(entry.date)}: ${entry.cleared ? 'cleared' : 'not cleared'}`}
                 aria-hidden="true"
@@ -290,8 +328,8 @@ export const StatisticsPage: React.FC = () => {
               </tr>
             </thead>
             <tbody>
-              {stats.completionHistory.map((entry) => (
-                <tr key={entry.date}>
+              {completionHistory.map((entry, index) => (
+                <tr key={`${entry.date}-${index}`}>
                   <td>{entry.date}</td>
                   <td>{entry.cleared ? 'Cleared' : 'Not cleared'}</td>
                 </tr>
@@ -304,6 +342,11 @@ export const StatisticsPage: React.FC = () => {
         <section className={styles.card} aria-label="Mode distribution chart">
           <h3 className={styles.chartTitle}>Mode Distribution</h3>
           <p className={styles.chartSubtitle}>Games per mode</p>
+          {totalGames === 0 ? (
+            <p className={styles.chartSubtitle}>
+              Play Classic, Quick Play, Time Attack or Zen games to see the distribution here.
+            </p>
+          ) : (
           <div className={styles.pieWrap}>
             <div className={styles.pie} style={{ background: pieGradient }} role="img">
               <span className={styles.pieCenter} aria-hidden="true">
@@ -331,6 +374,7 @@ export const StatisticsPage: React.FC = () => {
               })}
             </div>
           </div>
+          )}
         </section>
 
         {/* ── Averages ─────────────────────────────────────── */}

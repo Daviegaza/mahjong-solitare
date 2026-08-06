@@ -1,0 +1,113 @@
+.page {
+  background: linear-gradient(180deg, #16352a 0%, #12302b 40%, #0c1420 100%);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  color: var(--color-text-inverse);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.headerCopy {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ─── Filter + sort pills ───────────────────────────────── */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(245, 240, 232, 0.65);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pill.active {
+  color: #f5e7b2;
+  background: rgba(201, 168, 76, 0.18);
+  border-color: rgba(201, 168, 76, 0.5);
+  box-shadow: 0 0 14px rgba(201, 168, 76, 0.14);
+}
+
+@media (hover: hover) {
+  .pill:hover {
+    color: var(--color-ivory);
+    border-color: rgba(201, 168, 76, 0.4);
+  }
+}
+
+.sortRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.sortLabel {
+  margin-right: var(--space-1);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(245, 240, 232, 0.5);
+}
+
+.sortPill {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-xs);
+}
+
+/* ─── Layout list ───────────────────────────────────────── */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+@media (min-width: 768px) {
+  .list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Locally re-tint EmptyState's tokens for this dark page. */
+.emptyWrap {
+  --color-text-primary: var(--color-ivory);
+  --color-text-muted: rgba(245, 240, 232, 0.55);
+}
+
+/* ─── Difficulty legend ─────────────────────────────────── */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+
+.legendTitle {
+  width: 100%;
+  margin-bottom: var(--space-1);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.06em;
+  color: rgba(245, 240, 232, 0.8);
+}

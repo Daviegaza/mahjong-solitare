@@ -7,6 +7,7 @@ import { usePlayerStore } from '@/stores/playerStore';
 import { useProgressStore } from '@/stores/useProgressStore';
 import { formatTime } from '@/utils';
 import type { GameMode, LayoutDifficulty, PlayerProfile } from '@/types';
+import styles from './ModeSelectPage.module.css';
 
 // ─── Mode catalog ───────────────────────────────────────────────────────────
 
@@ -99,15 +100,6 @@ const DIFFICULTY_LABEL: Record<LayoutDifficulty, string> = {
   master: 'Master',
 };
 
-const DIFFICULTY_COLOR: Record<LayoutDifficulty, string> = {
-  beginner: 'var(--color-green)',
-  easy: 'var(--color-jade-light)',
-  medium: 'var(--color-gold)',
-  hard: 'var(--color-warning)',
-  expert: 'var(--color-red-light)',
-  master: '#e0568a',
-};
-
 const listVariants = {
   hidden: {},
   show: { transition: { staggerChildren: 0.05 } },
@@ -140,90 +132,22 @@ function ModeCard({
       onClick={() => onSelect(option)}
       disabled={locked}
       aria-label={locked ? `${option.name}, locked until level ${option.unlockLevel}` : option.name}
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'flex-start',
-        gap: 10,
-        padding: '16px 14px',
-        borderRadius: 18,
-        minHeight: 176,
-        background: locked
-          ? 'rgba(255, 255, 255, 0.03)'
-          : 'rgba(255, 255, 255, 0.055)',
-        border: `1px solid ${locked ? 'rgba(255, 255, 255, 0.05)' : 'rgba(255, 255, 255, 0.09)'}`,
-        boxShadow: '0 8px 22px rgba(0, 0, 0, 0.2)',
-        textAlign: 'left',
-        opacity: locked ? 0.55 : 1,
-        transition: 'transform var(--transition-fast), box-shadow var(--transition-fast)',
-      }}
+      className={`glass-panel press-scale ${styles.modeCard}`}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%' }}>
-        <div
-          style={{
-            width: 46,
-            height: 46,
-            borderRadius: 'var(--radius-lg)',
-            background: locked ? 'rgba(255, 255, 255, 0.04)' : 'rgba(255, 255, 255, 0.08)',
-            border: '1px solid rgba(255, 255, 255, 0.1)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: 24,
-            flexShrink: 0,
-            filter: locked ? 'grayscale(1)' : 'none',
-          }}
-          aria-hidden="true"
-        >
+      <div className={styles.cardTop}>
+        <div className={styles.iconTile} aria-hidden="true">
           {option.icon}
         </div>
-        <span
-          style={{
-            fontSize: 'var(--font-size-sm)',
-            fontWeight: 700,
-            color: locked ? 'rgba(245, 240, 232, 0.4)' : 'var(--color-gold-light)',
-            marginLeft: 'auto',
-            flexShrink: 0,
-          }}
-          aria-hidden="true"
-        >
+        <span className={styles.cardIndicator} aria-hidden="true">
           {locked ? '🔒' : '›'}
         </span>
       </div>
-      <span style={{ fontSize: 'var(--font-size-md)', fontWeight: 700, color: '#f5f0e8', lineHeight: 1.3 }}>
-        {option.name}
-      </span>
-      <span
-        style={{
-          fontSize: 'var(--font-size-xs)',
-          fontWeight: 700,
-          color: DIFFICULTY_COLOR[option.difficulty],
-          padding: '2px 8px',
-          borderRadius: 'var(--radius-full)',
-          background: 'rgba(255, 255, 255, 0.06)',
-        }}
-      >
+      <span className={styles.modeName}>{option.name}</span>
+      <span className={`${styles.difficulty} ${styles[option.difficulty]}`}>
         {DIFFICULTY_LABEL[option.difficulty]}
       </span>
-      <p
-        style={{
-          margin: '2px 0 0',
-          fontSize: 'var(--font-size-xs)',
-          color: 'rgba(245, 240, 232, 0.55)',
-          lineHeight: 1.45,
-          flex: 1,
-        }}
-      >
-        {option.description}
-      </p>
-      <p
-        style={{
-          margin: '6px 0 0',
-          fontSize: 10,
-          color: bestResult ? 'var(--color-gold-light)' : 'rgba(245, 240, 232, 0.4)',
-          fontWeight: bestResult ? 700 : 400,
-        }}
-      >
+      <p className={styles.description}>{option.description}</p>
+      <p className={`${styles.footerLine} ${bestResult ? styles.hasBest : ''}`}>
         {locked
           ? `Unlocks at level ${option.unlockLevel}`
           : bestResult ?? (played > 0 ? `Played ${played}×` : 'Never played')}
@@ -292,31 +216,20 @@ export const ModeSelectPage: React.FC = () => {
   if (!player) return null;
 
   return (
-    <div
-      className="page-container"
-      style={{ background: 'linear-gradient(180deg, #1a2a3e 0%, #141428 100%)' }}
-    >
-      <div
-        className="page-content"
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 16,
-          color: 'var(--color-text-inverse)',
-        }}
-      >
-        <header style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <IconButton
-            icon={<ArrowLeft size={20} />}
-            label="Go back"
-            variant="ghost"
-            onClick={() => navigate('/lobby')}
-          />
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <h1 style={{ margin: 0, fontSize: 'var(--font-size-2xl)', fontWeight: 800, color: '#f5f0e8' }}>
-              Choose a Mode
-            </h1>
-            <p style={{ margin: '2px 0 0', fontSize: 'var(--font-size-sm)', color: 'rgba(245, 240, 232, 0.55)' }}>
+    <div className={`page-container ${styles.page}`}>
+      <div className={`page-content ${styles.content}`}>
+        <header className={styles.header}>
+          <span className={styles.backSlot}>
+            <IconButton
+              icon={<ArrowLeft size={20} />}
+              label="Go back"
+              variant="ghost"
+              onClick={() => navigate('/lobby')}
+            />
+          </span>
+          <div className={styles.headerCopy}>
+            <h1 className="page-title">Choose a Mode</h1>
+            <p className="page-subtitle">
               {initialMode ? `Picked from your quick actions — enjoy the round, ${player.name}!` : 'Pick how you want to play today'}
             </p>
           </div>
@@ -326,7 +239,7 @@ export const ModeSelectPage: React.FC = () => {
           variants={listVariants}
           initial="hidden"
           animate="show"
-          style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12 }}
+          className={styles.grid}
         >
           {MODES.map((option) => (
             <ModeCard
@@ -340,27 +253,16 @@ export const ModeSelectPage: React.FC = () => {
           ))}
         </motion.div>
 
-        <div
-          style={{
-            marginTop: 4,
-            padding: '14px 16px',
-            borderRadius: 16,
-            background: 'rgba(201, 168, 76, 0.1)',
-            border: '1px solid rgba(201, 168, 76, 0.3)',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 12,
-          }}
-        >
-          <span style={{ fontSize: 24 }} aria-hidden="true">
+        <div className={`glass-panel ${styles.tip}`}>
+          <span className={styles.tipIcon} aria-hidden="true">
             💡
           </span>
-          <p style={{ margin: 0, flex: 1, fontSize: 'var(--font-size-sm)', color: 'rgba(245, 240, 232, 0.75)' }}>
+          <p className={styles.tipText}>
             New here? Start with <strong>Quick Play</strong> and read the
             <button
               type="button"
               onClick={() => navigate('/how-to-play')}
-              style={{ color: 'var(--color-gold-light)', fontWeight: 700, padding: '0 4px' }}
+              className={styles.tipLink}
             >
               How to Play
             </button>

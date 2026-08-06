@@ -1,74 +1,233 @@
 .page {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-height: 100dvh;
-  background: linear-gradient(180deg, #16352a 0%, #1a2a3e 55%, #141428 100%);
+  background: var(--gradient-page-dark);
 }
 
 .content {
-  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
-  padding: var(--space-4);
-  padding-bottom: calc(var(--bottom-nav-height) + var(--safe-area-bottom) + var(--space-6));
-  max-width: 960px;
-  width: 100%;
-  margin: 0 auto;
+  gap: var(--space-4);
+  color: var(--color-text-inverse);
 }
 
-.intro {
+.header {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.sectionLabel {
-  margin: 0;
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--color-gold-light);
-}
-
-.subtitle {
-  margin: 0;
-  font-size: var(--font-size-sm);
-  color: rgba(245, 240, 232, 0.6);
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: 1fr;
+  align-items: center;
   gap: var(--space-3);
 }
 
-@media (min-width: 680px) {
+/* IconButton's ghost variant is authored for light surfaces — retint its
+   icon + hover for this dark page. */
+.backSlot {
+  display: flex;
+  flex-shrink: 0;
+  --color-text-secondary: rgba(245, 240, 232, 0.82);
+  --color-ivory: rgba(255, 255, 255, 0.14);
+}
+
+.headerCopy {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ─── Mode grid ─────────────────────────────────────────── */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-3);
+}
+
+@media (max-width: 379px) {
   .grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
   }
 }
 
-.cardWrap {
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* ─── Mode card ─────────────────────────────────────────── */
+.modeCard {
   display: flex;
-  border-radius: var(--radius-xl);
-  transition: outline-color var(--transition-fast);
-  outline: 2px solid transparent;
-  outline-offset: -2px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-height: 176px;
+  padding: var(--space-4) var(--space-3);
+  text-align: left;
+  cursor: pointer;
 }
 
-.cardWrap.highlighted {
-  outline-color: var(--color-gold);
-  outline-offset: 0;
-  box-shadow: var(--shadow-gold);
-  border-radius: var(--radius-xl);
+@media (hover: hover) {
+  .modeCard:not(:disabled):hover {
+    transform: translateY(-3px);
+    border-color: var(--glass-border-gold);
+    box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
 }
 
-.unlockNote {
-  margin: 0;
-  text-align: center;
+.modeCard:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.modeCard:disabled:active {
+  transform: none;
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.iconTile {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 24px;
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.modeCard:disabled .iconTile {
+  filter: grayscale(1);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.cardIndicator {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-gold-light);
+  line-height: 1;
+}
+
+.modeCard:disabled .cardIndicator {
+  color: rgba(245, 240, 232, 0.4);
+  font-size: var(--font-size-base);
+}
+
+.modeName {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-ivory);
+  line-height: 1.3;
+}
+
+.description {
+  margin: 2px 0 0;
+  flex: 1;
   font-size: var(--font-size-xs);
-  color: rgba(245, 240, 232, 0.45);
+  line-height: 1.45;
+  color: rgba(245, 240, 232, 0.55);
+}
+
+.footerLine {
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-xs);
+  color: rgba(245, 240, 232, 0.4);
+}
+
+.footerLine.hasBest {
+  color: var(--color-gold-light);
+  font-weight: var(--font-weight-bold);
+}
+
+/* ─── Difficulty badge pills ────────────────────────────── */
+.difficulty {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.6;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid transparent;
+}
+
+.beginner {
+  color: var(--color-green);
+  background: rgba(39, 174, 96, 0.14);
+  border-color: rgba(39, 174, 96, 0.3);
+}
+
+.easy {
+  color: var(--color-jade-light);
+  background: rgba(60, 168, 138, 0.14);
+  border-color: rgba(60, 168, 138, 0.3);
+}
+
+.medium {
+  color: var(--color-gold);
+  background: rgba(201, 168, 76, 0.14);
+  border-color: rgba(201, 168, 76, 0.32);
+}
+
+.hard {
+  color: var(--color-warning);
+  background: rgba(243, 156, 18, 0.14);
+  border-color: rgba(243, 156, 18, 0.32);
+}
+
+.expert {
+  color: var(--color-red-light);
+  background: rgba(231, 76, 60, 0.14);
+  border-color: rgba(231, 76, 60, 0.32);
+}
+
+.master {
+  color: #e0568a;
+  background: rgba(224, 86, 138, 0.14);
+  border-color: rgba(224, 86, 138, 0.34);
+}
+
+/* ─── Beginner tip row ──────────────────────────────────── */
+.tip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  background: linear-gradient(180deg, rgba(201, 168, 76, 0.14), rgba(201, 168, 76, 0.07));
+  border-color: var(--glass-border-gold);
+}
+
+.tipIcon {
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.tipText {
+  margin: 0;
+  flex: 1;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  color: rgba(245, 240, 232, 0.75);
+}
+
+.tipLink {
+  display: inline-block;
+  min-height: 0;
+  padding: var(--space-2) var(--space-1);
+  margin: calc(-1 * var(--space-2)) 0;
+  color: var(--color-gold-light);
+  font-weight: var(--font-weight-bold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

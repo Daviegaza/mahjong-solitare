@@ -105,6 +105,8 @@ export function createDefaultPlayer(): PlayerProfile {
     stars: 0,
     currentStreak: 0,
     bestStreak: 0,
+    winStreak: 0,
+    bestWinStreak: 0,
     boardsPlayed: 0,
     boardsCleared: 0,
     totalPairsMatched: 0,

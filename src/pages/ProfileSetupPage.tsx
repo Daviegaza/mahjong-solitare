@@ -6,6 +6,7 @@ import { PrimaryButton } from '@/components/common';
 import { defaultAvatars, defaultCountries, createDefaultPlayer } from '@/data/mock/player';
 import { usePlayerStore } from '@/stores/playerStore';
 import type { PlayerProfile } from '@/types';
+import styles from './ProfileSetupPage.module.css';
 
 const NAME_MIN_LENGTH = 2;
 const NAME_MAX_LENGTH = 20;
@@ -73,13 +74,8 @@ export const ProfileSetupPage: React.FC = () => {
   };
 
   return (
-    <div
-      className="page-container no-nav"
-      style={{
-        background: 'linear-gradient(180deg, #f8f6f0 0%, #efe6d6 100%)',
-      }}
-    >
-      <div className="page-content" style={{ maxWidth: 520 }}>
+    <div className={`page-container no-nav ${styles.page}`}>
+      <div className={`page-content ${styles.content}`}>
         <motion.div variants={staggerVariants} initial="hidden" animate="show">
           {/* Back + welcome */}
           <motion.div variants={itemVariants}>
@@ -87,45 +83,23 @@ export const ProfileSetupPage: React.FC = () => {
               type="button"
               onClick={() => navigate('/onboarding')}
               aria-label="Back to onboarding"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                color: 'var(--color-text-secondary)',
-                fontSize: 'var(--font-size-sm)',
-                fontWeight: 600,
-                padding: '8px 4px',
-              }}
+              className={`${styles.back} press-scale`}
             >
               <ArrowLeft size={18} />
               Back
             </button>
 
-            <h1
-              style={{
-                margin: '18px 0 4px',
-                fontSize: 'var(--font-size-4xl)',
-                fontWeight: 800,
-                color: 'var(--color-text-primary)',
-              }}
-            >
-              Welcome! 👋
-            </h1>
-            <p style={{ margin: 0, fontSize: 'var(--font-size-base)', color: 'var(--color-text-secondary)' }}>
-              Let's set up your player profile.
-            </p>
+            <h1 className={styles.title}>Welcome! 👋</h1>
+            <p className={styles.subtitle}>Let's set up your player profile.</p>
           </motion.div>
 
           {/* Name */}
-          <motion.section variants={itemVariants} style={{ marginTop: 26 }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <label
-                htmlFor="player-name"
-                style={{ fontSize: 'var(--font-size-sm)', fontWeight: 700, color: 'var(--color-text-primary)' }}
-              >
+          <motion.section variants={itemVariants} className={styles.section}>
+            <div className={styles.labelRow}>
+              <label htmlFor="player-name" className={styles.label}>
                 Your Name
               </label>
-              <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)' }}>
+              <span className={styles.counter}>
                 {name.length}/{NAME_MAX_LENGTH}
               </span>
             </div>
@@ -137,48 +111,21 @@ export const ProfileSetupPage: React.FC = () => {
               placeholder="e.g. Jade Dragon"
               autoComplete="nickname"
               onChange={(event) => setName(event.target.value)}
-              style={{
-                marginTop: 8,
-                width: '100%',
-                padding: '14px 16px',
-                fontSize: 'var(--font-size-md)',
-                borderRadius: 'var(--radius-lg)',
-                background: 'var(--color-surface)',
-                border: `2px solid ${showNameError ? 'var(--color-error)' : 'var(--color-ivory-dark)'}`,
-                boxShadow: 'var(--shadow-sm)',
-                outline: 'none',
-                transition: 'border-color var(--transition-fast)',
-              }}
+              className={`${styles.input} ${showNameError ? styles.inputError : ''}`}
               aria-invalid={showNameError || undefined}
               aria-describedby={showNameError ? 'name-error' : undefined}
             />
             {showNameError && (
-              <p
-                id="name-error"
-                role="alert"
-                style={{ margin: '6px 0 0', fontSize: 'var(--font-size-xs)', color: 'var(--color-error)' }}
-              >
+              <p id="name-error" role="alert" className={styles.errorText}>
                 Name must be {NAME_MIN_LENGTH}–{NAME_MAX_LENGTH} characters.
               </p>
             )}
           </motion.section>
 
           {/* Avatar grid */}
-          <motion.section variants={itemVariants} style={{ marginTop: 26 }}>
-            <label
-              style={{ display: 'block', fontSize: 'var(--font-size-sm)', fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: 10 }}
-            >
-              Choose an Avatar
-            </label>
-            <div
-              role="radiogroup"
-              aria-label="Choose an avatar"
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(4, 1fr)',
-                gap: 10,
-              }}
-            >
+          <motion.section variants={itemVariants} className={styles.section}>
+            <label className={`${styles.label} ${styles.labelSpaced}`}>Choose an Avatar</label>
+            <div role="radiogroup" aria-label="Choose an avatar" className={styles.avatarGrid}>
               {AVATAR_OPTIONS.map((avatar) => {
                 const selected = avatar.id === avatarId;
                 return (
@@ -189,39 +136,11 @@ export const ProfileSetupPage: React.FC = () => {
                     aria-checked={selected}
                     aria-label={avatar.label}
                     onClick={() => setAvatarId(avatar.id)}
-                    style={{
-                      position: 'relative',
-                      aspectRatio: '1 / 1',
-                      borderRadius: 'var(--radius-lg)',
-                      background: selected ? '#fffaf0' : 'var(--color-surface)',
-                      border: `2px solid ${selected ? 'var(--color-gold)' : 'var(--color-ivory-dark)'}`,
-                      boxShadow: selected ? 'var(--shadow-gold)' : 'var(--shadow-sm)',
-                      fontSize: 28,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      transition: 'all var(--transition-fast)',
-                      transform: selected ? 'scale(1.04)' : 'scale(1)',
-                    }}
+                    className={`${styles.avatar} ${selected ? styles.avatarSelected : ''} press-scale`}
                   >
                     <span aria-hidden="true">{avatar.emoji}</span>
                     {selected && (
-                      <span
-                        aria-hidden="true"
-                        style={{
-                          position: 'absolute',
-                          top: -6,
-                          right: -6,
-                          width: 20,
-                          height: 20,
-                          borderRadius: 'var(--radius-full)',
-                          background: 'linear-gradient(135deg, var(--color-gold), #b8963c)',
-                          color: '#4a2c18',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
-                      >
+                      <span aria-hidden="true" className={styles.checkBead}>
                         <Check size={12} strokeWidth={3} />
                       </span>
                     )}
@@ -232,68 +151,31 @@ export const ProfileSetupPage: React.FC = () => {
           </motion.section>
 
           {/* Country */}
-          <motion.section variants={itemVariants} style={{ marginTop: 26 }}>
-            <label
-              style={{ display: 'block', fontSize: 'var(--font-size-sm)', fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: 8 }}
-            >
-              Country
-            </label>
-            <div style={{ position: 'relative' }}>
+          <motion.section variants={itemVariants} className={styles.section}>
+            <label className={`${styles.label} ${styles.labelSpaced}`}>Country</label>
+            <div className={styles.selectWrapper}>
               <button
                 type="button"
                 onClick={() => setCountryOpen((open) => !open)}
                 aria-haspopup="listbox"
                 aria-expanded={countryOpen}
-                style={{
-                  width: '100%',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 10,
-                  padding: '14px 16px',
-                  borderRadius: 'var(--radius-lg)',
-                  background: 'var(--color-surface)',
-                  border: '2px solid var(--color-ivory-dark)',
-                  boxShadow: 'var(--shadow-sm)',
-                  fontSize: 'var(--font-size-md)',
-                  color: 'var(--color-text-primary)',
-                  fontWeight: 600,
-                }}
+                className={`${styles.selectTrigger} press-scale`}
               >
-                <span aria-hidden="true" style={{ fontSize: 20 }}>
+                <span aria-hidden="true" className={styles.flag}>
                   {selectedCountry.flag}
                 </span>
-                <span style={{ flex: 1, textAlign: 'left' }}>{selectedCountry.name}</span>
+                <span className={styles.selectValue}>{selectedCountry.name}</span>
                 <ChevronDown
                   size={18}
-                  style={{ color: 'var(--color-text-muted)', transform: countryOpen ? 'rotate(180deg)' : 'none', transition: 'transform var(--transition-fast)' }}
+                  className={`${styles.chevron} ${countryOpen ? styles.chevronOpen : ''}`}
                 />
               </button>
 
               {countryOpen && (
                 <>
                   {/* Tap-away overlay */}
-                  <div
-                    style={{ position: 'fixed', inset: 0, zIndex: 90 }}
-                    onClick={() => setCountryOpen(false)}
-                  />
-                  <div
-                    role="listbox"
-                    aria-label="Select country"
-                    style={{
-                      position: 'absolute',
-                      top: 'calc(100% + 6px)',
-                      left: 0,
-                      right: 0,
-                      zIndex: 100,
-                      maxHeight: 260,
-                      overflowY: 'auto',
-                      background: 'var(--color-surface)',
-                      borderRadius: 'var(--radius-lg)',
-                      border: '1px solid var(--color-ivory-dark)',
-                      boxShadow: 'var(--shadow-lg)',
-                      padding: 6,
-                    }}
-                  >
+                  <div className={styles.tapAway} onClick={() => setCountryOpen(false)} />
+                  <div role="listbox" aria-label="Select country" className={styles.listbox}>
                     {defaultCountries.map((country) => {
                       const selected = country.code === countryCode;
                       return (
@@ -306,25 +188,13 @@ export const ProfileSetupPage: React.FC = () => {
                             setCountryCode(country.code);
                             setCountryOpen(false);
                           }}
-                          style={{
-                            width: '100%',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 10,
-                            padding: '10px 12px',
-                            borderRadius: 'var(--radius-md)',
-                            fontSize: 'var(--font-size-sm)',
-                            fontWeight: selected ? 700 : 500,
-                            color: 'var(--color-text-primary)',
-                            background: selected ? 'var(--color-ivory)' : 'transparent',
-                            textAlign: 'left',
-                          }}
+                          className={`${styles.option} ${selected ? styles.optionSelected : ''}`}
                         >
-                          <span aria-hidden="true" style={{ fontSize: 18 }}>
+                          <span aria-hidden="true" className={styles.optionFlag}>
                             {country.flag}
                           </span>
                           {country.name}
-                          {selected && <Check size={14} style={{ marginLeft: 'auto', color: 'var(--color-jade)' }} strokeWidth={3} />}
+                          {selected && <Check size={14} className={styles.optionCheck} strokeWidth={3} />}
                         </button>
                       );
                     })}
@@ -335,17 +205,9 @@ export const ProfileSetupPage: React.FC = () => {
           </motion.section>
 
           {/* Tile style */}
-          <motion.section variants={itemVariants} style={{ marginTop: 26 }}>
-            <label
-              style={{ display: 'block', fontSize: 'var(--font-size-sm)', fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: 10 }}
-            >
-              Tile Style
-            </label>
-            <div
-              role="radiogroup"
-              aria-label="Choose a tile style"
-              style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}
-            >
+          <motion.section variants={itemVariants} className={styles.section}>
+            <label className={`${styles.label} ${styles.labelSpaced}`}>Tile Style</label>
+            <div role="radiogroup" aria-label="Choose a tile style" className={styles.styleGrid}>
               {TILE_STYLE_OPTIONS.map((style) => {
                 const selected = style.id === tileStyleId;
                 return (
@@ -355,28 +217,13 @@ export const ProfileSetupPage: React.FC = () => {
                     role="radio"
                     aria-checked={selected}
                     onClick={() => setTileStyleId(style.id)}
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      gap: 4,
-                      padding: '14px 8px',
-                      borderRadius: 'var(--radius-lg)',
-                      background: selected ? '#fffaf0' : 'var(--color-surface)',
-                      border: `2px solid ${selected ? 'var(--color-gold)' : 'var(--color-ivory-dark)'}`,
-                      boxShadow: selected ? 'var(--shadow-gold)' : 'var(--shadow-sm)',
-                      transition: 'all var(--transition-fast)',
-                    }}
+                    className={`${styles.styleCard} ${selected ? styles.styleCardSelected : ''} press-scale`}
                   >
-                    <span aria-hidden="true" style={{ fontSize: 26 }}>
+                    <span aria-hidden="true" className={styles.styleEmoji}>
                       {style.emoji}
                     </span>
-                    <span style={{ fontSize: 'var(--font-size-sm)', fontWeight: 700, color: 'var(--color-text-primary)' }}>
-                      {style.label}
-                    </span>
-                    <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)', lineHeight: 1.3, textAlign: 'center' }}>
-                      {style.description}
-                    </span>
+                    <span className={styles.styleLabel}>{style.label}</span>
+                    <span className={styles.styleDescription}>{style.description}</span>
                   </button>
                 );
               })}
@@ -384,7 +231,7 @@ export const ProfileSetupPage: React.FC = () => {
           </motion.section>
 
           {/* Actions */}
-          <motion.div variants={itemVariants} style={{ marginTop: 32, display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <motion.div variants={itemVariants} className={styles.actions}>
             <PrimaryButton
               variant="gold"
               size="lg"
@@ -395,18 +242,7 @@ export const ProfileSetupPage: React.FC = () => {
             >
               Start Playing
             </PrimaryButton>
-            <button
-              type="button"
-              onClick={handleGuest}
-              style={{
-                fontSize: 'var(--font-size-sm)',
-                fontWeight: 600,
-                color: 'var(--color-text-secondary)',
-                textDecoration: 'underline',
-                padding: '8px 4px',
-                alignSelf: 'center',
-              }}
-            >
+            <button type="button" onClick={handleGuest} className={`${styles.guest} press-scale`}>
               Continue as Guest
             </button>
           </motion.div>

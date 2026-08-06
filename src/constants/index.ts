@@ -201,6 +201,41 @@ export const GAME = {
   },
 } as const;
 
+// ─── Win Streak ("Butler's Gift") ───────────────────────────────────────────
+
+/**
+ * Consecutive-win streak rewards. Each tier grants boosters *at board start*
+ * (Royal Match's "Butler's Gift" pattern): the reward is visible before the
+ * player commits to the round, which is what makes it retentive.
+ * A loss resets the streak to 0 (`playerStore.updateStreak(false)`).
+ */
+export const WIN_STREAK = {
+  /** Streak needed for +1 starting hint. */
+  HINT_TIER: 1,
+  /** Streak needed for +1 starting shuffle (on top of the hint). */
+  SHUFFLE_TIER: 3,
+  /** Streak needed for a free highlighted pair at board start. */
+  FREE_PAIR_TIER: 5,
+  /** Extra hints granted at (or above) `HINT_TIER`. */
+  BONUS_HINTS: 1,
+  /** Extra shuffles granted at (or above) `SHUFFLE_TIER`. */
+  BONUS_SHUFFLES: 1,
+} as const;
+
+// ─── Booster Cash-In ───────────────────────────────────────────────────────
+
+/**
+ * Unused hints/shuffles are cashed into coins on the victory screen (Candy
+ * Crush's "sugar drop" beat). The grant happens exactly once, inside
+ * `playerStore.updateAfterGame`; the win screen only *displays* the numbers.
+ */
+export const BOOSTER_CASH_IN = {
+  /** Coins paid per unused booster. */
+  COINS_EACH: 25,
+  /** Safety cap so unlimited (Zen) budgets cannot mint coins. */
+  MAX_CASHED: 5,
+} as const;
+
 // ─── Currency ──────────────────────────────────────────────────────────────
 
 /** Starting balances for a new player profile. */

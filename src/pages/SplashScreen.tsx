@@ -1,22 +1,44 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { usePlayerStore } from '@/stores/playerStore';
 import { useReducedMotion } from '@/hooks';
+import styles from './SplashScreen.module.css';
 
-const SPLASH_DURATION_MS = 2500;
+/** Brief brand moment — long enough to register, short enough to never annoy. */
+const SPLASH_DURATION_MS = 1200;
+
+export interface SplashScreenProps {
+  /**
+   * Called instead of the default navigation when the splash finishes (or is
+   * skipped by a tap). Lets a parent own the first-run routing decision.
+   */
+  onFinish?: () => void;
+}
 
 /**
- * Premium splash screen: dark green gradient, animated mahjong tile logo,
- * gold gradient title and a loading progress bar. Auto-navigates to
- * /onboarding or /lobby depending on the player's onboarding progress.
+ * Premium splash screen: deep jade gradient, animated mahjong tile logo, gold
+ * gradient title and a loading bar. Auto-advances after ~1.2s and can be
+ * skipped by tapping anywhere. Without an `onFinish` prop it routes to
+ * /onboarding or /lobby based on the player's onboarding progress.
  */
-export const SplashScreen: React.FC = () => {
+export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
   const navigate = useNavigate();
+  const player = usePlayerStore((state) => state.player);
   const onboardingCompleted = usePlayerStore((state) => state.onboardingCompleted);
   const reducedMotion = useReducedMotion();
-  const navigatedRef = useRef(false);
+  const doneRef = useRef(false);
   const [progress, setProgress] = useState(0);
+
+  const finish = useCallback(() => {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    if (onFinish) {
+      onFinish();
+      return;
+    }
+    navigate(player !== null && onboardingCompleted ? '/lobby' : '/onboarding', { replace: true });
+  }, [navigate, onFinish, onboardingCompleted, player]);
 
   useEffect(() => {
     const startedAt = performance.now();
@@ -29,37 +51,33 @@ export const SplashScreen: React.FC = () => {
     };
     raf = requestAnimationFrame(tick);
 
-    const timer = setTimeout(() => {
-      if (navigatedRef.current) return;
-      navigatedRef.current = true;
-      navigate(onboardingCompleted ? '/lobby' : '/onboarding', { replace: true });
-    }, SPLASH_DURATION_MS);
+    const timer = window.setTimeout(finish, SPLASH_DURATION_MS);
 
     return () => {
       cancelAnimationFrame(raf);
-      clearTimeout(timer);
+      window.clearTimeout(timer);
     };
-  }, [navigate, onboardingCompleted]);
+  }, [finish]);
 
   const floatTransition = { duration: 6, repeat: Infinity, ease: 'easeInOut' as const };
 
   return (
     <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: 'linear-gradient(180deg, #0e2a1f 0%, #14503a 48%, #0b1f16 100%)',
-        overflow: 'hidden',
+      className={styles.root}
+      role="button"
+      tabIndex={0}
+      aria-label="Skip intro"
+      onClick={finish}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') finish();
       }}
     >
+      <span className={styles.glow} aria-hidden="true" />
+
       {/* Faint decorative tiles drifting in the background */}
       <motion.span
         aria-hidden
-        style={{ position: 'absolute', top: '10%', left: '10%', fontSize: 42, opacity: 0.14, filter: 'blur(1px)' }}
+        className={`${styles.floatingTile} ${styles.one}`}
         animate={reducedMotion ? undefined : { y: [0, -16, 0] }}
         transition={floatTransition}
       >
@@ -67,7 +85,7 @@ export const SplashScreen: React.FC = () => {
       </motion.span>
       <motion.span
         aria-hidden
-        style={{ position: 'absolute', top: '18%', right: '12%', fontSize: 34, opacity: 0.12, filter: 'blur(1px)' }}
+        className={`${styles.floatingTile} ${styles.two}`}
         animate={reducedMotion ? undefined : { y: [0, 12, 0] }}
         transition={{ ...floatTransition, delay: 1.2 }}
       >
@@ -75,7 +93,7 @@ export const SplashScreen: React.FC = () => {
       </motion.span>
       <motion.span
         aria-hidden
-        style={{ position: 'absolute', bottom: '22%', left: '16%', fontSize: 30, opacity: 0.1, filter: 'blur(1px)' }}
+        className={`${styles.floatingTile} ${styles.three}`}
         animate={reducedMotion ? undefined : { y: [0, -12, 0] }}
         transition={{ ...floatTransition, delay: 2.4 }}
       >
@@ -84,93 +102,43 @@ export const SplashScreen: React.FC = () => {
 
       {/* Mahjong tile logo */}
       <motion.div
-        initial={{ scale: 0.6, opacity: 0, rotate: -10 }}
+        className={styles.logoTile}
+        initial={{ scale: 0.7, opacity: 0, rotate: -8 }}
         animate={{ scale: 1, opacity: 1, rotate: 0 }}
-        transition={{ type: 'spring', stiffness: 200, damping: 18 }}
-        style={{
-          width: 96,
-          height: 112,
-          borderRadius: 16,
-          background: 'linear-gradient(160deg, #faf7f0 0%, #e8dcc8 100%)',
-          border: '2px solid var(--color-gold)',
-          boxShadow: '0 14px 34px rgba(0, 0, 0, 0.45), var(--shadow-gold)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          marginBottom: 30,
-        }}
+        transition={{ type: 'spring', stiffness: 220, damping: 18 }}
       >
         <motion.span
-          style={{ fontSize: 54, lineHeight: 1 }}
-          animate={reducedMotion ? undefined : { scale: [1, 1.12, 1] }}
+          className={styles.logoGlyph}
+          animate={reducedMotion ? undefined : { scale: [1, 1.1, 1] }}
           transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
         >
           🀄
         </motion.span>
       </motion.div>
 
-      {/* Title */}
       <motion.h1
-        initial={{ opacity: 0, y: 20 }}
+        className={styles.title}
+        initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.3, duration: 0.6, ease: 'easeOut' }}
-        style={{
-          margin: 0,
-          fontSize: 'var(--font-size-5xl)',
-          fontWeight: 800,
-          letterSpacing: 0.5,
-          textAlign: 'center',
-          background: 'linear-gradient(135deg, #e0c878 0%, #c9a84c 40%, #f5e7b2 65%, #b8963c 100%)',
-          WebkitBackgroundClip: 'text',
-          backgroundClip: 'text',
-          color: 'transparent',
-          filter: 'drop-shadow(0 2px 8px rgba(0, 0, 0, 0.4))',
-        }}
+        transition={{ delay: 0.14, duration: 0.4, ease: 'easeOut' }}
       >
         Mahjong Solitaire
       </motion.h1>
 
-      {/* Tagline */}
       <motion.p
+        className={styles.tagline}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 0.6, duration: 0.6 }}
-        style={{
-          margin: '14px 0 0',
-          fontSize: 'var(--font-size-base)',
-          letterSpacing: 4,
-          textTransform: 'uppercase',
-          color: 'rgba(245, 240, 232, 0.65)',
-          fontWeight: 500,
-        }}
+        transition={{ delay: 0.3, duration: 0.4 }}
       >
         Match. Clear. Relax.
       </motion.p>
 
-      {/* Loading progress bar */}
-      <div
-        style={{
-          position: 'absolute',
-          bottom: 'max(var(--safe-area-bottom), 48px)',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          width: 'min(72%, 240px)',
-        }}
-      >
-        <div className="progress-bar" style={{ background: 'rgba(255, 255, 255, 0.14)' }}>
+      <div className={styles.loader}>
+        <div className={`progress-bar ${styles.loaderTrack}`}>
           <div className="progress-bar-fill gold" style={{ width: `${Math.round(progress * 100)}%` }} />
         </div>
-        <p
-          style={{
-            margin: '10px 0 0',
-            textAlign: 'center',
-            fontSize: 'var(--font-size-xs)',
-            letterSpacing: 2,
-            color: 'rgba(245, 240, 232, 0.5)',
-          }}
-        >
-          LOADING…
-        </p>
+        <p className={styles.skipHint}>Tap to skip</p>
       </div>
     </div>
   );

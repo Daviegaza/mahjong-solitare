@@ -6,6 +6,10 @@
   flex-direction: column;
   min-height: 0;
   background: linear-gradient(180deg, #16352a 0%, #1a2a3e 55%, #141428 100%);
+  /* Retint shared tokens (e.g. EmptyState) for this dark background. */
+  --color-text-primary: var(--color-ivory);
+  --color-text-secondary: rgba(245, 240, 232, 0.72);
+  --color-text-muted: rgba(245, 240, 232, 0.5);
 }
 
 /* Custom header: back + title + share/settings actions */

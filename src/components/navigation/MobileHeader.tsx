@@ -10,6 +10,8 @@ interface MobileHeaderProps {
   backTo?: string;
   rightAction?: React.ReactNode;
   transparent?: boolean;
+  /** Use on pages whose body is dark — keeps the header on the same surface. */
+  dark?: boolean;
 }
 
 export const MobileHeader: React.FC<MobileHeaderProps> = ({
@@ -19,6 +21,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
   backTo,
   rightAction,
   transparent = false,
+  dark = false,
 }) => {
   const navigate = useNavigate();
 
@@ -34,7 +37,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
 
   return (
     <header
-      className={`${styles.header} ${transparent ? styles.transparent : ''}`}
+      className={`${styles.header} ${transparent ? styles.transparent : ''} ${dark ? styles.dark : ''}`}
       role="banner"
     >
       <div className={styles.left}>

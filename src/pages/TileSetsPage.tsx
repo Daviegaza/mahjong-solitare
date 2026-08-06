@@ -24,35 +24,39 @@ const RARITY_COLOR: Record<AchievementRarity, string> = {
   legendary: '#b388ff',
 };
 
-interface TilePreviewSpec {
-  glyphs: string[];
-  bg: string;
-  border: string;
-  text: string;
+/** Flavor glyphs shown on each set's mini-tile preview. */
+const PREVIEW_GLYPHS: Record<string, string[]> = {
+  'classic-ivory': ['萬', '中', '發'],
+  jade: ['萬', '筒', '條'],
+  bamboo: ['竹', '梅', '兰'],
+  porcelain: ['瓷', '花', '月'],
+  'royal-gold': ['皇', '龍', '王'],
+  obsidian: ['黑', '月', '影'],
+  neon: ['光', '電', '虹'],
+  crystal: ['晶', '冰', '雪'],
+  minimal: ['一', '二', '三'],
+  'large-print': ['中', '發', '東'],
+  'high-contrast': ['中', '一', '九'],
+  'kenyan-pattern': ['◆', '▲', '●'],
+};
+
+const DEFAULT_GLYPHS = ['中', '發', '東'];
+
+/**
+ * Live mini-tile styling straight from the set's style block, so the shop
+ * card previews exactly what equipping the set will look like in-game.
+ */
+function miniTileStyle(tileSet: TileSet): React.CSSProperties {
+  const { style } = tileSet;
+  const [top, mid, bottom] = style.faceGradient;
+  return {
+    background: `linear-gradient(155deg, ${top} 0%, ${mid} 55%, ${bottom} 100%)`,
+    borderColor: style.borderColor,
+    color: style.symbolPrimary ?? style.textColor,
+    boxShadow: `1.5px 3px 0 ${style.edgeColor}, 0 2px 5px rgba(0, 0, 0, 0.35)`,
+    textShadow: style.symbolGlow ? `0 0 6px ${style.symbolGlow}` : undefined,
+  };
 }
-
-/** Presentation-only preview styling per tile set id. */
-const TILE_PREVIEWS: Record<string, TilePreviewSpec> = {
-  'classic-ivory': { glyphs: ['萬', '中', '發'], bg: '#f5f0e8', border: '#c9b896', text: '#2c1810' },
-  jade: { glyphs: ['萬', '筒', '條'], bg: '#1f7a4d', border: '#0f4d2e', text: '#e0c878' },
-  bamboo: { glyphs: ['竹', '梅', '兰'], bg: '#a8c686', border: '#6f9652', text: '#243b16' },
-  porcelain: { glyphs: ['瓷', '花', '月'], bg: '#eef4ff', border: '#3a6ea5', text: '#1e4a7a' },
-  'royal-gold': { glyphs: ['皇', '龍', '王'], bg: '#b8963c', border: '#8a6a1f', text: '#4a2c18' },
-  obsidian: { glyphs: ['黑', '月', '影'], bg: '#1c1c22', border: '#55555f', text: '#cfcfd6' },
-  neon: { glyphs: ['光', '電', '虹'], bg: '#14043a', border: '#ff2ec4', text: '#00e5ff' },
-  crystal: { glyphs: ['晶', '冰', '雪'], bg: '#e2f4ff', border: '#8fd0f0', text: '#2a6b9a' },
-  minimal: { glyphs: ['一', '二', '三'], bg: '#fafaf8', border: '#d8d8d0', text: '#33333a' },
-  'large-print': { glyphs: ['中', '發', '東'], bg: '#f5f0e8', border: '#c9b896', text: '#1a1a2e' },
-  'high-contrast': { glyphs: ['中', '一', '九'], bg: '#ffffff', border: '#000000', text: '#000000' },
-  'kenyan-pattern': { glyphs: ['◆', '▲', '●'], bg: '#b5651d', border: '#5c2e0a', text: '#f5e6c8' },
-};
-
-const DEFAULT_PREVIEW: TilePreviewSpec = {
-  glyphs: ['中'],
-  bg: '#f5f0e8',
-  border: '#c9b896',
-  text: '#2c1810',
-};
 
 function Price({ price }: { price: { coins?: number; gems?: number } }) {
   if (price.gems) {
@@ -81,7 +85,8 @@ function TileSetCard({
   level: number;
   onSelect: (tileSet: TileSet) => void;
 }) {
-  const preview = TILE_PREVIEWS[tileSet.id] ?? DEFAULT_PREVIEW;
+  const glyphs = PREVIEW_GLYPHS[tileSet.id] ?? DEFAULT_GLYPHS;
+  const previewStyle = miniTileStyle(tileSet);
   const lockedByLevel = !tileSet.purchased && level < tileSet.unlockLevel;
 
   const meta = tileSet.equipped
@@ -101,11 +106,11 @@ function TileSetCard({
       aria-label={`${tileSet.name}${tileSet.equipped ? ', currently equipped' : tileSet.purchased ? ', owned' : ', locked'}`}
     >
       <div className={styles.miniTiles}>
-        {preview.glyphs.slice(0, 3).map((glyph, index) => (
+        {glyphs.slice(0, 3).map((glyph, index) => (
           <span
             key={`${glyph}-${index}`}
             className={styles.miniTile}
-            style={{ background: preview.bg, borderColor: preview.border, color: preview.text }}
+            style={previewStyle}
             aria-hidden="true"
           >
             {glyph}
@@ -218,7 +223,7 @@ export const TileSetsPage: React.FC = () => {
   };
 
   return (
-    <div className="page-container">
+    <div className={`page-container ${styles.page}`}>
       <ShopHeader title="Tile Sets" />
 
       {sorted.length === 0 ? (

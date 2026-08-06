@@ -3,7 +3,9 @@
 // Shows the price, the player's balance, any level gate and a Buy/Cancel
 // action row. The Buy button is disabled when the item cannot be afforded.
 
+import { AlertCircle, Lock, ShoppingBag } from 'lucide-react';
 import { CurrencyBadge, Modal, PrimaryButton } from '@/components/common';
+import styles from './PurchaseModal.module.css';
 
 export interface PurchaseModalProps {
   open: boolean;
@@ -17,6 +19,30 @@ export interface PurchaseModalProps {
   level: number;
   onConfirm: () => void;
   onClose: () => void;
+}
+
+/** One priced line: what it costs, and whether the wallet covers it. */
+function PriceRow({
+  type,
+  amount,
+  balance,
+}: {
+  type: 'coins' | 'gems';
+  amount: number;
+  balance: number;
+}) {
+  const affordable = balance >= amount;
+  return (
+    <div className={`${styles.priceRow} ${affordable ? '' : styles.priceRowShort}`}>
+      <span className={styles.priceLabel}>
+        <CurrencyBadge type={type} amount={amount} size="md" />
+        <span className={styles.priceCaption}>Price</span>
+      </span>
+      <span className={`${styles.balance} ${affordable ? styles.balanceOk : styles.balanceShort}`}>
+        You have {balance.toLocaleString()}
+      </span>
+    </div>
+  );
 }
 
 export function PurchaseModal({
@@ -43,107 +69,38 @@ export function PurchaseModal({
       onClose={onClose}
       title={`Buy ${title}?`}
       footer={
-        <div
-          style={{
-            display: 'flex',
-            gap: 'var(--space-3)',
-            justifyContent: 'flex-end',
-            width: '100%',
-          }}
-        >
-          <PrimaryButton variant="secondary" onClick={onClose}>
+        <div className={styles.actions}>
+          <PrimaryButton variant="secondary" onClick={onClose} className={styles.cancelButton}>
             Cancel
           </PrimaryButton>
-          <PrimaryButton variant="gold" onClick={onConfirm} disabled={!canBuy}>
-            Buy
+          <PrimaryButton
+            variant="gold"
+            onClick={onConfirm}
+            disabled={!canBuy}
+            className={styles.buyButton}
+            leftIcon={<ShoppingBag size={16} />}
+          >
+            {canBuy ? 'Confirm' : 'Buy'}
           </PrimaryButton>
         </div>
       }
     >
-      {description && (
-        <p
-          style={{
-            margin: '0 0 var(--space-4)',
-            fontSize: 'var(--font-size-sm)',
-            color: 'var(--color-text-secondary)',
-          }}
-        >
-          {description}
-        </p>
-      )}
+      {description && <p className={styles.description}>{description}</p>}
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-        {coinPrice > 0 && (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 'var(--space-3)',
-              padding: 'var(--space-2) var(--space-3)',
-              borderRadius: 'var(--radius-md)',
-              background: 'rgba(0, 0, 0, 0.04)',
-            }}
-          >
-            <CurrencyBadge type="coins" amount={coinPrice} size="sm" />
-            <span
-              style={{
-                fontSize: 'var(--font-size-xs)',
-                fontWeight: 'var(--font-weight-semibold)',
-                color: balanceCoins >= coinPrice ? 'var(--color-success)' : 'var(--color-error)',
-              }}
-            >
-              Balance: {balanceCoins.toLocaleString()}
-            </span>
-          </div>
-        )}
-        {gemPrice > 0 && (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 'var(--space-3)',
-              padding: 'var(--space-2) var(--space-3)',
-              borderRadius: 'var(--radius-md)',
-              background: 'rgba(0, 0, 0, 0.04)',
-            }}
-          >
-            <CurrencyBadge type="gems" amount={gemPrice} size="sm" />
-            <span
-              style={{
-                fontSize: 'var(--font-size-xs)',
-                fontWeight: 'var(--font-weight-semibold)',
-                color: balanceGems >= gemPrice ? 'var(--color-success)' : 'var(--color-error)',
-              }}
-            >
-              Balance: {balanceGems.toLocaleString()}
-            </span>
-          </div>
-        )}
+      <div className={styles.priceList}>
+        {coinPrice > 0 && <PriceRow type="coins" amount={coinPrice} balance={balanceCoins} />}
+        {gemPrice > 0 && <PriceRow type="gems" amount={gemPrice} balance={balanceGems} />}
       </div>
 
       {levelLocked ? (
-        <p
-          style={{
-            margin: 'var(--space-4) 0 0',
-            fontSize: 'var(--font-size-sm)',
-            fontWeight: 'var(--font-weight-medium)',
-            color: 'var(--color-warning)',
-          }}
-        >
+        <p className={`${styles.notice} ${styles.noticeLocked}`}>
+          <Lock size={16} className={styles.noticeIcon} aria-hidden="true" />
           Requires level {requiredLevel} — you are level {level}.
         </p>
       ) : (
         insufficient && (
-          <p
-            style={{
-              margin: 'var(--space-4) 0 0',
-              fontSize: 'var(--font-size-sm)',
-              fontWeight: 'var(--font-weight-medium)',
-              color: 'var(--color-error)',
-            }}
-          >
+          <p className={`${styles.notice} ${styles.noticeShort}`}>
+            <AlertCircle size={16} className={styles.noticeIcon} aria-hidden="true" />
             Not enough coins or gems for this purchase.
           </p>
         )
