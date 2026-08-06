@@ -20,6 +20,18 @@ const BASE_SCORES: Record<MahjongSuit, number> = {
 
 const MAX_COMBO_MULTIPLIER = 5;
 
+/** A short, repeatable goal that gives every few matches a payoff. */
+export const BLOOM_PAIR_INTERVAL = 5;
+export const BLOOM_BONUS_POINTS = 200;
+
+export function calculateBloomBonus(
+  pairsMatched: number,
+  difficultyMultiplier: number,
+): number {
+  if (pairsMatched <= 0 || pairsMatched % BLOOM_PAIR_INTERVAL !== 0) return 0;
+  return Math.round(BLOOM_BONUS_POINTS * difficultyMultiplier);
+}
+
 /**
  * Combo multiplier grows with the consecutive-match count, capped at 5x.
  */

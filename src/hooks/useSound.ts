@@ -42,6 +42,11 @@ export function useSound() {
     SoundService.playTileMatch();
   }, [guard]);
 
+  const playMismatch = useCallback(() => {
+    if (!guard()) return;
+    SoundService.playMismatch();
+  }, [guard]);
+
   const playInvalid = useCallback(() => {
     if (!guard()) return;
     SoundService.playInvalid();
@@ -95,6 +100,7 @@ export function useSound() {
   return {
     playTileSelect,
     playTileMatch,
+    playMismatch,
     playInvalid,
     playHint,
     playShuffle,

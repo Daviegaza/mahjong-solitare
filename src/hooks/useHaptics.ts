@@ -19,6 +19,7 @@ export function useHaptics() {
   useEffect(
     () => () => {
       try {
+        if ('userActivation' in navigator && !navigator.userActivation.hasBeenActive) return;
         navigator.vibrate?.(0);
       } catch {
         // Ignore.

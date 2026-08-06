@@ -1,46 +1,74 @@
 .viewport {
-  flex: 1;
-  position: relative;
+  position: absolute;
+  inset: 0;
   overflow: hidden;
   touch-action: none;
-  background: radial-gradient(ellipse at center, #1a3a2a 0%, #0d1f17 100%);
-  border-radius: var(--radius-lg);
-  min-height: 300px;
+  background:
+    linear-gradient(180deg, rgba(4, 22, 26, .24), rgba(2, 16, 19, .34)),
+    radial-gradient(ellipse at 50% 50%, rgba(8, 63, 56, .08), rgba(1, 12, 15, .34) 78%);
   cursor: grab;
 }
 
-.viewport:active {
-  cursor: grabbing;
-}
+.viewport:active { cursor: grabbing; }
 
-.zoomControls {
+.stage {
   position: absolute;
-  bottom: var(--space-3);
-  right: var(--space-3);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  z-index: 20;
+  inset: 0;
+  touch-action: none;
+  user-select: none;
 }
 
-.zoomBtn {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-full);
-  background: rgba(0, 0, 0, 0.6);
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  transition: background var(--transition-fast);
+.stagePanning { cursor: grabbing; }
+
+.content {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: max-content;
+  height: max-content;
+  transform-origin: 0 0;
 }
 
-.zoomBtn:hover {
-  background: rgba(0, 0, 0, 0.8);
+.controls {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  z-index: 30;
+  display: grid;
+  gap: 7px;
+  padding: 6px;
+  border: 1px solid rgba(239, 190, 95, .35);
+  border-radius: 16px;
+  background: rgba(3, 24, 25, .78);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .32);
+  backdrop-filter: blur(14px);
+  transform: translateY(-50%);
 }
 
-.zoomBtn:active {
-  background: rgba(255, 255, 255, 0.1);
+.controlButton {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 227, 164, .22);
+  border-radius: 11px;
+  color: #f3ca72;
+  background: linear-gradient(145deg, rgba(18, 91, 73, .82), rgba(5, 46, 42, .86));
+  transition: transform .16s ease, filter .16s ease, opacity .16s ease;
+}
+
+.controlButton:hover:not(:disabled) { transform: scale(1.05); filter: brightness(1.13); }
+.controlButton:disabled { opacity: .28; cursor: not-allowed; }
+
+@media (max-width: 720px) {
+  .controls { top: auto; right: 9px; bottom: 102px; grid-template-columns: repeat(3, 1fr); transform: none; }
+  .controlButton { width: 34px; height: 34px; }
+}
+
+@media (max-width: 430px) {
+  .controls { display: none; }
+}
+
+@media (max-height: 650px) and (orientation: landscape) {
+  .controls { display: none; }
 }

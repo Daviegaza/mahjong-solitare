@@ -1,127 +1,625 @@
-.toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-2) var(--space-3);
-  background: rgba(22, 33, 62, 0.95);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  min-height: 52px;
-  z-index: 50;
-}
-
-.left, .right {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.center {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-
-.iconBtn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
-  color: rgba(255, 255, 255, 0.85);
-  transition: all var(--transition-fast);
-  position: relative;
-}
-
-.iconBtn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.1);
-}
-
-.iconBtn:active:not(:disabled) {
-  background: rgba(255, 255, 255, 0.15);
-}
-
-.iconBtn:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-.badge {
+.hud {
   position: absolute;
-  top: -2px;
-  right: -2px;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
-  border-radius: var(--radius-full);
-  background: var(--color-gold);
-  color: #4a2c18;
-  font-size: 10px;
-  font-weight: var(--font-weight-bold);
+  inset: 0;
+  z-index: 80;
+  color: #fff3d0;
+  pointer-events: none;
+}
+
+.topStack {
+  position: absolute;
+  top: max(var(--safe-area-top), 10px);
+  left: 50%;
+  width: min(1060px, calc(100% - 24px));
+  display: grid;
+  gap: 7px;
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+
+.topBar {
+  min-height: 68px;
+  display: grid;
+  grid-template-columns: minmax(172px, 1.25fr) minmax(240px, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 9px;
+  border: 1px solid rgba(239,190,95,.45);
+  border-radius: 20px;
+  background: linear-gradient(180deg,rgba(4,29,29,.95),rgba(3,18,21,.92));
+  box-shadow: 0 15px 38px rgba(0,0,0,.38), inset 0 1px rgba(255,255,255,.07);
+  backdrop-filter: blur(20px);
+}
+
+.progressCard {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 13px;
+  border-right: 1px solid rgba(255,255,255,.1);
+}
+
+.progressIcon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border: 1px solid #e8b95f;
+  border-radius: 13px;
+  color: #2c250e;
+  background: linear-gradient(145deg,#ffe7a8,#bd782a);
+  box-shadow: 0 7px 17px rgba(0,0,0,.28);
+}
+
+.progressCopy {
+  min-width: 0;
+  display: grid;
+}
+
+.progressCopy small,
+.statCard small,
+.missionCopy small {
+  color: rgba(255,244,215,.55);
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: .13em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.progressCopy strong {
+  margin-top: 2px;
+  font: 700 14px/1.2 Georgia,serif;
+}
+
+.progressTrack {
+  width: min(170px, 100%);
+  height: 4px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(255,255,255,.1);
+}
+
+.progressTrack span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg,#34c392,#f3ca70);
+  box-shadow: 0 0 8px rgba(80,218,169,.5);
+}
+
+.stats {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(92px, 1fr));
+  gap: 7px;
+}
+
+.statCard {
+  height: 48px;
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 9px;
+  padding: 6px 11px;
+  border: 1px solid rgba(239,190,95,.24);
+  border-radius: 13px;
+  color: #e9bd66;
+  background: rgba(0,0,0,.18);
+}
+
+.statCard > span {
+  min-width: 0;
+  display: grid;
+}
+
+.statCard strong {
+  margin-top: 2px;
+  overflow: hidden;
+  color: #fff3d2;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-overflow: ellipsis;
+}
+
+.pauseButton {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e9bd66;
+  border-radius: 14px;
+  color: #ffe6a7;
+  background: linear-gradient(180deg,rgba(22,103,81,.92),rgba(6,59,48,.94));
+  box-shadow: inset 0 1px rgba(255,255,255,.14);
+  transition: transform .18s ease, filter .18s ease;
+}
+
+.pauseButton:hover {
+  transform: scale(1.04);
+  filter: brightness(1.1);
+}
+
+.missionStrip {
+  min-height: 50px;
+  display: grid;
+  grid-template-columns: auto minmax(180px, 1fr) minmax(120px, 240px) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border: 1px solid rgba(239,190,95,.34);
+  border-radius: 16px;
+  color: #fff0c6;
+  background: linear-gradient(110deg,rgba(4,58,49,.94),rgba(3,29,31,.94));
+  box-shadow: 0 10px 28px rgba(0,0,0,.32), inset 0 1px rgba(255,255,255,.055);
+  backdrop-filter: blur(15px);
+  transition: border-color .2s ease, background .2s ease;
+}
+
+.flowMission {
+  border-color: rgba(255,182,71,.64);
+  background: linear-gradient(110deg,rgba(82,31,12,.95),rgba(7,53,43,.95));
+}
+
+.missionIcon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  color: #352407;
+  background: linear-gradient(145deg,#ffe4a0,#bf7c2b);
+  box-shadow: 0 6px 14px rgba(0,0,0,.24);
+}
+
+.flowMission .missionIcon {
+  color: #ffcf65;
+  background: rgba(255,147,39,.15);
+  filter: drop-shadow(0 0 6px rgba(255,139,32,.65));
+}
+
+.missionCopy {
+  min-width: 0;
+  display: grid;
+}
+
+.missionCopy strong {
+  margin-top: 2px;
+  overflow: hidden;
+  color: #fff3d2;
+  font: 700 12px/1.2 Georgia,serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.missionMeter {
+  min-width: 0;
+}
+
+.flowTrack,
+.bloomTrack {
+  display: grid;
+  width: 100%;
+}
+
+.flowTrack {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(255,255,255,.1);
+}
+
+.flowTrack > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg,#ff7235,#ffd76c,#55ddb0);
+  box-shadow: 0 0 9px rgba(255,182,67,.65);
+  transition: width .1s linear;
+}
+
+.bloomTrack {
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.bloomTrack > span {
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255,255,255,.12);
+}
+
+.bloomTrack > .bloomFilled {
+  background: linear-gradient(90deg,#38d09b,#f6d176);
+  box-shadow: 0 0 7px rgba(82,224,172,.58);
+}
+
+.coachHint {
+  color: rgba(255,243,210,.56);
+  font-size: 9px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.remainingCount {
+  min-width: 44px;
+  display: grid;
+  place-items: center;
+  color: #f5cd79;
+  font-size: 19px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 
-.stat, .timer {
+.remainingCount small {
+  margin-top: 2px;
+  color: rgba(255,244,214,.5);
+  font-size: 7px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.actionDock {
+  position: absolute;
+  left: 50%;
+  bottom: max(calc(var(--safe-area-bottom) + 16px),16px);
+  width: min(490px, calc(100% - 24px));
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid rgba(239,190,95,.44);
+  border-radius: 21px;
+  background: linear-gradient(180deg,rgba(4,35,32,.94),rgba(3,20,22,.97));
+  box-shadow: 0 17px 42px rgba(0,0,0,.46), inset 0 1px rgba(255,255,255,.06);
+  backdrop-filter: blur(20px);
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+
+.actionButton {
+  position: relative;
+  min-height: 66px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 6px;
+  border: 1px solid rgba(239,190,95,.26);
+  border-radius: 15px;
+  color: #fff1c8;
+  background: linear-gradient(145deg,rgba(18,109,83,.67),rgba(4,48,42,.72));
+  box-shadow: inset 0 1px rgba(255,255,255,.08);
+  transition: transform .18s ease, filter .18s ease, border-color .18s ease;
 }
 
-.statValue {
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-gold);
-  line-height: 1.2;
+.actionButton:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.12);
+  border-color: #ebbf68;
 }
 
-.statLabel {
-  font-size: 9px;
-  color: rgba(255, 255, 255, 0.5);
+.actionButton:active:not(:disabled) {
+  transform: scale(.98);
+}
+
+.actionButton:disabled {
+  opacity: .36;
+  cursor: not-allowed;
+  filter: grayscale(.4);
+}
+
+.actionIcon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255,224,157,.5);
+  border-radius: 11px;
+  color: #3c2a08;
+  background: linear-gradient(145deg,#ffe39f,#bd792d);
+  box-shadow: 0 5px 13px rgba(0,0,0,.24);
+}
+
+.actionButton strong {
+  font: 700 11px/1 Georgia,serif;
+  letter-spacing: .05em;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
 }
 
-.timerValue {
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
-  color: rgba(255, 255, 255, 0.9);
-  font-variant-numeric: tabular-nums;
-  line-height: 1.2;
-}
-
-.pairCount {
-  display: flex;
-  align-items: baseline;
-  gap: 2px;
-}
-
-.pairValue {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  color: rgba(255, 255, 255, 0.7);
-}
-
-.pairLabel {
+.actionBadge {
+  position: absolute;
+  top: -5px;
+  right: -4px;
+  min-width: 23px;
+  height: 23px;
+  display: grid;
+  place-items: center;
+  padding: 0 5px;
+  border: 2px solid #092723;
+  border-radius: 50%;
+  color: #fff5d8;
+  background: #c43d34;
+  box-shadow: 0 3px 9px rgba(0,0,0,.35);
   font-size: 10px;
-  color: rgba(255, 255, 255, 0.4);
+  font-weight: 900;
 }
 
-.comboMini {
-  font-size: 10px;
-  font-weight: var(--font-weight-bold);
-  color: var(--color-gold);
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  animation: comboFlash 1s ease-in-out infinite;
+@media (max-width: 720px) {
+  .topStack {
+    top: max(var(--safe-area-top), 6px);
+    width: calc(100% - 12px);
+    gap: 5px;
+  }
+
+  .topBar {
+    min-height: 56px;
+    grid-template-columns: minmax(74px, 1fr) minmax(130px, 1.25fr) auto;
+    gap: 5px;
+    padding: 5px;
+    border-radius: 16px;
+  }
+
+  .progressCard {
+    gap: 6px;
+    padding-right: 6px;
+  }
+
+  .progressIcon {
+    display: none;
+  }
+
+  .progressCopy small {
+    display: none;
+  }
+
+  .progressCopy strong {
+    font-size: 11px;
+  }
+
+  .progressTrack {
+    width: 100%;
+    margin-top: 5px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(58px, 1fr));
+    gap: 4px;
+  }
+
+  .statCard {
+    height: 42px;
+    gap: 5px;
+    padding: 4px 6px;
+  }
+
+  .statCard svg {
+    display: none;
+  }
+
+  .statCard small {
+    font-size: 6px;
+  }
+
+  .statCard strong {
+    font-size: 12px;
+  }
+
+  .pauseButton {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+  }
+
+  .missionStrip {
+    min-height: 46px;
+    grid-template-columns: auto minmax(0,1fr) minmax(72px,110px) auto;
+    gap: 7px;
+    padding: 6px 7px;
+    border-radius: 14px;
+  }
+
+  .missionIcon {
+    width: 31px;
+    height: 31px;
+  }
+
+  .missionCopy small {
+    font-size: 6px;
+  }
+
+  .missionCopy strong {
+    font-size: 9px;
+  }
+
+  .coachHint {
+    font-size: 7px;
+  }
+
+  .remainingCount {
+    min-width: 32px;
+    font-size: 16px;
+  }
+
+  .actionDock {
+    bottom: max(calc(var(--safe-area-bottom) + 8px),8px);
+    width: calc(100% - 14px);
+    gap: 6px;
+    padding: 6px;
+    border-radius: 17px;
+  }
+
+  .actionButton {
+    min-height: 60px;
+    gap: 4px;
+    border-radius: 13px;
+  }
+
+  .actionIcon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .actionButton strong {
+    font-size: 9px;
+  }
 }
 
-@keyframes comboFlash {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
+@media (max-width: 420px) {
+  .missionStrip {
+    grid-template-columns: auto minmax(0,1fr) 72px auto;
+  }
+
+  .missionCopy strong {
+    white-space: normal;
+  }
+
+  .coachHint {
+    display: none;
+  }
+}
+
+@media (max-height: 650px) and (orientation: landscape) {
+  .topStack {
+    top: max(var(--safe-area-top), 6px);
+    left: 6px;
+    width: calc(100% - 96px);
+    grid-template-columns: minmax(280px, 1.35fr) minmax(150px, .9fr);
+    gap: 6px;
+    transform: none;
+  }
+
+  .topBar {
+    min-height: 54px;
+    grid-template-columns: minmax(72px, .7fr) minmax(112px, 1.2fr) auto;
+    gap: 5px;
+    padding: 5px;
+    border-radius: 15px;
+  }
+
+  .progressCard {
+    gap: 5px;
+    padding-right: 5px;
+  }
+
+  .progressIcon,
+  .progressCopy small,
+  .statCard svg {
+    display: none;
+  }
+
+  .progressCopy strong {
+    font-size: 11px;
+  }
+
+  .progressTrack {
+    margin-top: 4px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(54px, 1fr));
+    gap: 4px;
+  }
+
+  .statCard {
+    height: 40px;
+    gap: 4px;
+    padding: 4px 5px;
+  }
+
+  .statCard small,
+  .missionCopy small {
+    font-size: 6px;
+  }
+
+  .statCard strong {
+    font-size: 12px;
+  }
+
+  .pauseButton {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+  }
+
+  .missionStrip {
+    min-height: 54px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 6px;
+    padding: 5px 7px;
+    border-radius: 15px;
+  }
+
+  .missionIcon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .missionCopy strong {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 9px;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .missionMeter {
+    display: none;
+  }
+
+  .remainingCount {
+    min-width: 30px;
+    font-size: 15px;
+  }
+
+  .actionDock {
+    top: max(calc(var(--safe-area-top) + 66px), 66px);
+    right: 6px;
+    bottom: max(calc(var(--safe-area-bottom) + 6px), 6px);
+    left: auto;
+    width: 78px;
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(3, 1fr);
+    gap: 5px;
+    padding: 5px;
+    border-radius: 17px;
+    transform: none;
+  }
+
+  .actionButton {
+    min-height: 0;
+    gap: 3px;
+    padding: 4px;
+    border-radius: 12px;
+  }
+
+  .actionIcon {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+
+  .actionButton strong {
+    font-size: 8px;
+  }
+
+  .actionBadge {
+    top: -3px;
+    right: -3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flowTrack > span,
+  .actionButton,
+  .pauseButton {
+    transition: none;
+  }
 }

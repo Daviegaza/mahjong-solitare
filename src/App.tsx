@@ -1,11 +1,10 @@
-import React, { Suspense, lazy, useEffect } from 'react';
-import { Routes, Route, useLocation } from 'react-router-dom';
+import React, { Suspense, lazy } from 'react';
+import { Navigate, Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BottomNavigation } from '@/components/navigation/BottomNavigation';
 import { LoadingScreen } from '@/components/common/LoadingScreen';
 
 // Lazy-loaded pages
-const SplashScreen = lazy(() => import('@/pages/SplashScreen').then(m => ({ default: m.SplashScreen })));
 const OnboardingPage = lazy(() => import('@/pages/OnboardingPage').then(m => ({ default: m.OnboardingPage })));
 const ProfileSetupPage = lazy(() => import('@/pages/ProfileSetupPage').then(m => ({ default: m.ProfileSetupPage })));
 const LobbyPage = lazy(() => import('@/pages/LobbyPage').then(m => ({ default: m.LobbyPage })));
@@ -27,14 +26,8 @@ const SettingsPage = lazy(() => import('@/pages/SettingsPage').then(m => ({ defa
 const HowToPlayPage = lazy(() => import('@/pages/HowToPlayPage').then(m => ({ default: m.HowToPlayPage })));
 
 const HIDE_NAV_PATHS = ['/game', '/onboarding', '/profile-setup'];
-const FULL_SCREEN_PATHS = ['/game'];
-
 function shouldShowNav(pathname: string): boolean {
   return !HIDE_NAV_PATHS.some(p => pathname.startsWith(p));
-}
-
-function isFullScreen(pathname: string): boolean {
-  return FULL_SCREEN_PATHS.some(p => pathname.startsWith(p));
 }
 
 const pageVariants = {
@@ -61,8 +54,6 @@ function AnimatedPage({ children }: { children: React.ReactNode }) {
 export function App() {
   const location = useLocation();
   const showNav = shouldShowNav(location.pathname);
-  const fullScreen = isFullScreen(location.pathname);
-
   return (
     <Suspense fallback={<LoadingScreen message="Loading..." />}>
       <div style={{
@@ -73,7 +64,7 @@ export function App() {
       }}>
         <AnimatePresence mode="wait">
           <Routes location={location} key={location.pathname}>
-            <Route path="/" element={<AnimatedPage><SplashScreen /></AnimatedPage>} />
+            <Route path="/" element={<Navigate to="/lobby" replace />} />
             <Route path="/onboarding" element={<AnimatedPage><OnboardingPage /></AnimatedPage>} />
             <Route path="/profile-setup" element={<AnimatedPage><ProfileSetupPage /></AnimatedPage>} />
             <Route path="/lobby" element={<AnimatedPage><LobbyPage /></AnimatedPage>} />

@@ -82,6 +82,7 @@ export function MahjongTile({
       disabled={!interactive}
       aria-label={`${describeTileKind(tile.tile)}, ${STATE_LABEL[state]}`}
       data-state={state}
+      data-tile-id={tile.tile.id}
     >
       <TileFace tile={tile.tile} largePrint={largePrint} highContrast={highContrast} />
       <span className={styles.copyIndex} aria-hidden="true">

@@ -116,6 +116,11 @@ export const SoundService = {
     playTone(900, 0.1, 'sine', true, 0.05);
   },
 
+  playMismatch(): void {
+    playTone(420, 0.08, 'sine', true, 0);
+    playTone(330, 0.1, 'sine', true, 0.07);
+  },
+
   playInvalid(): void {
     playTone(200, 0.12, 'sawtooth');
   },

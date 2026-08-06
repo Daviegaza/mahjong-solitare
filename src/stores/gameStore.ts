@@ -26,6 +26,7 @@ import { isTileFree } from '@/engine/availability';
 import { findBestHint } from '@/engine/hints';
 import { shuffleRemainingTiles } from '@/engine/shuffle';
 import {
+  calculateBloomBonus,
   calculateCompletionBonus,
   calculatePairScore,
   getComboLabel,
@@ -312,6 +313,11 @@ export const useGameStore = create<GameState>()((set, get) => {
         timeSinceLast,
         session.difficultyMultiplier,
       );
+      const nextPairsMatched = session.pairsMatched + 1;
+      const bloomBonus = calculateBloomBonus(
+        nextPairsMatched,
+        session.difficultyMultiplier,
+      );
 
       const tiles = session.tiles.map((placed) =>
         placed.tile.id === tile1Id || placed.tile.id === tile2Id
@@ -323,9 +329,9 @@ export const useGameStore = create<GameState>()((set, get) => {
         ...session,
         tiles,
         removedTileIds: [...session.removedTileIds, tile1Id, tile2Id],
-        score: session.score + scoreGained,
+        score: session.score + scoreGained + bloomBonus,
         combo,
-        pairsMatched: session.pairsMatched + 1,
+        pairsMatched: nextPairsMatched,
         moveHistory: [...session.moveHistory, snapshot].slice(-MAX_HISTORY_DEPTH),
         redoStack: [],
       };

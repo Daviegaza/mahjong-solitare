@@ -23,8 +23,8 @@ export interface BoardViewportProps {
   onResetView?: () => void;
 }
 
-const MIN_ZOOM = 0.5;
-const MAX_ZOOM = 3.0;
+const MIN_ZOOM = 0.3;
+const MAX_ZOOM = 4.0;
 const ZOOM_STEP = 1.25;
 /** Pointer movement (px) above which a gesture counts as a pan, not a tap. */
 const PAN_CLICK_THRESHOLD = 8;
@@ -62,7 +62,7 @@ export function BoardViewport({ children, onResetView }: BoardViewportProps) {
     setViewportSize((prev) => (prev.w === vw && prev.h === vh ? prev : { w: vw, h: vh }));
     // The stage fills the viewport; the board is its first child. offset*
     // ignores CSS transforms, so this is the untransformed board size.
-    const board = stage.firstElementChild as HTMLElement | null;
+    const board = stage.querySelector('[data-board-content]') as HTMLElement | null;
     const bw = board ? board.offsetWidth : 0;
     const bh = board ? board.offsetHeight : 0;
     setContentSize((prev) => (prev.w === bw && prev.h === bh ? prev : { w: bw, h: bh }));
@@ -92,19 +92,34 @@ export function BoardViewport({ children, onResetView }: BoardViewportProps) {
   // ── Rendered transform: zoom clamped to [0.5, 3.0], pan clamped
   //    so the board can never be pushed completely off screen. ──
   const clampedTransform = useMemo<CSSProperties>(() => {
-    const zoom = clamp(scale, MIN_ZOOM, MAX_ZOOM);
     if (!viewportSize.w || !viewportSize.h || !contentSize.w || !contentSize.h) {
-      return { ...transformStyle, transform: `translate3d(${offsetX}px, ${offsetY}px, 0) scale(${zoom})` };
+      return { ...transformStyle };
     }
+    const isPhone = viewportSize.w <= 720;
+    const isCompactLandscape = isPhone && viewportSize.w > viewportSize.h && viewportSize.h <= 650;
+    const leftInset = isCompactLandscape ? 10 : isPhone ? 12 : 28;
+    const rightInset = isCompactLandscape ? 94 : isPhone ? 12 : 28;
+    const topInset = isCompactLandscape ? 68 : isPhone ? 128 : 150;
+    const bottomInset = isCompactLandscape ? 10 : isPhone ? 92 : 110;
+    const availableW = Math.max(1, viewportSize.w - leftInset - rightInset);
+    const availableH = Math.max(1, viewportSize.h - topInset - bottomInset);
+    const naturalFit = Math.min(availableW / contentSize.w, availableH / contentSize.h);
+    // On phones, never shrink the tile faces into unreadable targets. Large
+    // boards intentionally extend beyond the play zone and remain reachable by
+    // drag/pinch, while compact boards still grow to use the available space.
+    const mobileReadableFloor = isCompactLandscape ? 0.56 : isPhone ? 0.64 : MIN_ZOOM;
+    const fitScale = clamp(Math.max(naturalFit, mobileReadableFloor), MIN_ZOOM, 1.75);
+    const zoom = clamp(scale * fitScale, MIN_ZOOM, MAX_ZOOM);
     const visualW = contentSize.w * zoom;
     const visualH = contentSize.h * zoom;
-    const minX = Math.min(0, viewportSize.w - visualW);
-    const maxX = Math.max(0, viewportSize.w - visualW);
-    const minY = Math.min(0, viewportSize.h - visualH);
-    const maxY = Math.max(0, viewportSize.h - visualH);
+    const baseX = leftInset + (availableW - visualW) / 2;
+    const baseY = topInset + (availableH - visualH) / 2;
+    const maxShiftX = Math.abs(availableW - visualW) / 2;
+    const maxShiftY = Math.abs(availableH - visualH) / 2;
     return {
       ...transformStyle,
-      transform: `translate3d(${clamp(offsetX, minX, maxX)}px, ${clamp(offsetY, minY, maxY)}px, 0) scale(${zoom})`,
+      transform: `translate3d(${baseX + clamp(offsetX, -maxShiftX, maxShiftX)}px, ${baseY + clamp(offsetY, -maxShiftY, maxShiftY)}px, 0) scale(${zoom})`,
+      transformOrigin: '0 0',
     };
   }, [transformStyle, scale, offsetX, offsetY, viewportSize, contentSize]);
 
@@ -190,7 +205,7 @@ export function BoardViewport({ children, onResetView }: BoardViewportProps) {
       <div
         ref={stageRef}
         className={`${styles.stage}${isPanning ? ` ${styles.stagePanning}` : ''}`}
-        style={clampedTransform}
+
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -198,7 +213,7 @@ export function BoardViewport({ children, onResetView }: BoardViewportProps) {
         onWheel={handlers.onWheel}
         onClickCapture={handleClickCapture}
       >
-        {children}
+        <div className={styles.content} data-board-content style={clampedTransform}>{children}</div>
       </div>
 
       <div className={styles.controls} role="group" aria-label="Board view controls">

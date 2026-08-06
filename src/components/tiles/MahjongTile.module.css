@@ -211,3 +211,54 @@
     0 0 0 2px #ff0000,
     0 calc(4px * var(--tile-scale, 1)) calc(10px * var(--tile-scale, 1)) rgba(0, 0, 0, 0.3);
 }
+
+/* Stronger reward burst: the pair flashes, releases a halo, then clears. */
+.matched::before {
+  inset: -55%;
+  border-radius: 50%;
+  background:
+    conic-gradient(
+      from 0deg,
+      transparent 0 8%,
+      rgba(255, 214, 113, .9) 9% 12%,
+      transparent 13% 27%,
+      rgba(79, 225, 169, .82) 28% 31%,
+      transparent 32% 47%,
+      rgba(255, 232, 166, .9) 48% 51%,
+      transparent 52% 68%,
+      rgba(79, 225, 169, .76) 69% 72%,
+      transparent 73% 100%
+    );
+  animation: tileRays 520ms ease-out forwards;
+}
+
+.matched::after {
+  inset: -12%;
+  border: 2px solid rgba(255, 221, 132, .92);
+  border-radius: 28%;
+  background: radial-gradient(circle, rgba(255,255,255,.75), rgba(255,210,93,.28) 45%, transparent 72%);
+  animation: tileHalo 520ms ease-out forwards;
+}
+
+@keyframes tileRays {
+  from { opacity: 0; transform: rotate(-12deg) scale(.25); }
+  28% { opacity: 1; }
+  to { opacity: 0; transform: rotate(28deg) scale(1.18); }
+}
+
+@keyframes tileHalo {
+  from { opacity: 0; transform: scale(.7); }
+  35% { opacity: 1; }
+  to { opacity: 0; transform: scale(1.45); }
+}
+
+.noPulse.matched {
+  animation: none;
+  opacity: 0;
+}
+
+.noPulse.matched::before,
+.noPulse.matched::after {
+  animation: none;
+  opacity: 0;
+}

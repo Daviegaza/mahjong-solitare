@@ -5,7 +5,7 @@ import { getFreeTiles, isTileFree } from '@/engine/availability';
 import { findBestHint } from '@/engine/hints';
 import { shuffleRemainingTiles } from '@/engine/shuffle';
 import { isSolvable } from '@/engine/solvability';
-import { calculatePairScore, getComboLabel } from '@/engine/scoring';
+import { calculateBloomBonus, calculatePairScore, getComboLabel } from '@/engine/scoring';
 import { generateId } from '@/utils';
 import type { PlacedTile, MahjongTile, ComboState } from '@/types';
 
@@ -123,6 +123,12 @@ describe('Scoring', () => {
     expect(typeof getComboLabel(5)).toBe('string');
     expect(getComboLabel(5).length).toBeGreaterThan(0);
     expect(typeof getComboLabel(10)).toBe('string');
+  });
+
+  it('awards a Lotus Bloom bonus every five pairs', () => {
+    expect(calculateBloomBonus(4, 1)).toBe(0);
+    expect(calculateBloomBonus(5, 1)).toBe(200);
+    expect(calculateBloomBonus(10, 1.5)).toBe(300);
   });
 });
 

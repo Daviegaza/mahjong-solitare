@@ -19,6 +19,7 @@ export const HapticsService = {
 
   vibrate(pattern: number | number[]): void {
     if (!enabled || !this.isSupported()) return;
+    if ('userActivation' in navigator && !navigator.userActivation.hasBeenActive) return;
     try {
       navigator.vibrate(pattern);
     } catch {

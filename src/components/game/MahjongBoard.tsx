@@ -86,6 +86,7 @@ const TileItem = memo(function TileItem({
     left: (placed.position.x - minX) * scale,
     top: (placed.position.y - minY) * scale,
     zIndex: BASE_Z + placed.position.z + (raised ? 1 : 0),
+    pointerEvents: state === 'matched' ? 'none' : undefined,
   };
   return (
     <div className={styles.tileSlot} style={style}>
